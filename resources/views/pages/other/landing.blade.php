@@ -2,865 +2,733 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>NeoEdu | Smart Student Management System</title>
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome Icons -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoEdu | Student Performance Evaluation & Management System</title>
+    <meta name="description" content="NeoEdu is a role-based student performance evaluation and management system with AI face-recognition attendance, assessments, timetables and analytics.">
+    <meta name="theme-color" content="#4f46e5">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- AOS Animation Library -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    
+
     <style>
         :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --primary-light: #818cf8;
-            --secondary: #ec4899;
-            --dark: #0f172a;
-            --gray: #64748b;
-            --light-gray: #f1f5f9;
-            --white: #ffffff;
-            --gradient: linear-gradient(135deg, #6366f1 0%, #ec4899 100%);
-            --gradient-hover: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
-            --gradient-bg: linear-gradient(125deg, #f0f4ff 0%, #f9f0ff 100%);
-            --glass-bg: rgba(255,255,255,0.75);
-            --shadow-sm: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.02);
-            --shadow-md: 0 20px 25px -12px rgba(0,0,0,0.1);
-            --shadow-lg: 0 25px 40px -12px rgba(0,0,0,0.15);
+            --primary: #4f46e5;
+            --primary-600: #4338ca;
+            --primary-50: #eef2ff;
+            --primary-100: #e0e7ff;
+            --accent: #db2777;
+            --ink: #0f172a;
+            --ink-2: #334155;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --bg: #ffffff;
+            --bg-soft: #f8fafc;
+            --radius: 16px;
+            --radius-lg: 24px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 3px rgba(15, 23, 42, .08);
+            --shadow-md: 0 10px 30px -12px rgba(15, 23, 42, .18);
+            --shadow-lg: 0 30px 60px -20px rgba(15, 23, 42, .25);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
         body {
-            font-family: 'Inter', sans-serif;
-            color: var(--dark);
-            background: var(--gradient-bg);
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: var(--ink);
+            background: var(--bg);
             line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
+        img { max-width: 100%; display: block; }
+        a { color: inherit; }
+        :focus-visible { outline: 3px solid var(--primary-100); outline-offset: 2px; border-radius: 6px; }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--light-gray);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: var(--primary);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-dark);
-        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
-        /* Navigation */
-        .top-nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            z-index: 1000;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(16px);
-            border-bottom: 1px solid rgba(99, 102, 241, 0.15);
-            transition: all 0.3s ease;
-        }
-        .top-nav.scrolled {
-            background: rgba(255, 255, 255, 0.95);
-            box-shadow: var(--shadow-sm);
-            border-bottom-color: transparent;
-        }
-        .container {
-            max-width: 1280px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-        .inner {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 0;
-            gap: 20px;
-        }
-        .brand {
-            font-size: 1.6rem;
-            font-weight: 800;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            text-decoration: none;
-            letter-spacing: -0.3px;
-            transition: all 0.2s;
-        }
-        .brand:hover {
-            opacity: 0.9;
-            transform: scale(1.02);
-        }
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 32px;
-        }
-        .nav-links a {
-            text-decoration: none;
-            color: var(--dark);
-            font-weight: 500;
-            font-size: 0.95rem;
-            transition: all 0.2s;
-            position: relative;
-        }
-        .nav-links a:not(.btn-primary)::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--gradient);
-            border-radius: 2px;
-            transition: width 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-        }
-        .nav-links a:not(.btn-primary):hover::after {
-            width: 100%;
-        }
-        .nav-links a:not(.btn-primary):hover {
-            color: var(--primary);
-        }
-        .menu-btn {
-            display: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            color: var(--primary);
-            background: rgba(99,102,241,0.1);
-            width: 40px;
-            height: 40px;
-            border-radius: 12px;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
-        }
-        .menu-btn:hover {
-            background: rgba(99,102,241,0.2);
-        }
-
-        /* Buttons */
+        /* ---------- Buttons ---------- */
         .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 12px 28px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-decoration: none;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            border: none;
-            letter-spacing: -0.2px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            padding: 12px 22px; border-radius: 12px;
+            font: 600 .95rem/1 'Inter', sans-serif;
+            text-decoration: none; cursor: pointer; border: 1px solid transparent;
+            transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s;
+            white-space: nowrap;
         }
-        .btn-primary {
-            background: var(--gradient);
-            color: white;
-            box-shadow: 0 6px 14px rgba(99, 102, 241, 0.3);
-        }
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.4);
-            background: var(--gradient-hover);
-        }
-        .btn-outline {
-            background: transparent;
-            border: 1.5px solid var(--primary);
-            color: var(--primary);
-            backdrop-filter: blur(4px);
-        }
-        .btn-outline:hover {
-            background: var(--primary);
-            color: white;
-            transform: translateY(-3px);
-            box-shadow: 0 6px 12px rgba(99,102,241,0.2);
-        }
-        .btn-large {
-            padding: 14px 36px;
-            font-size: 1rem;
-        }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 20px -8px rgba(79, 70, 229, .6); }
+        .btn-primary:hover { background: var(--primary-600); transform: translateY(-1px); }
+        .btn-ghost { background: #fff; color: var(--ink); border-color: var(--line); }
+        .btn-ghost:hover { border-color: #cbd5e1; background: var(--bg-soft); }
+        .btn-lg { padding: 15px 26px; font-size: 1rem; }
+        .btn-white { background: #fff; color: var(--primary); }
+        .btn-white:hover { background: var(--primary-50); }
+        .btn-outline-white { color: #fff; border-color: rgba(255,255,255,.4); background: transparent; }
+        .btn-outline-white:hover { background: rgba(255,255,255,.1); border-color: #fff; }
 
-        /* Hero Section */
-        .hero {
-            padding: 150px 0 100px;
-            background: radial-gradient(circle at 10% 30%, rgba(99,102,241,0.08) 0%, rgba(236,72,153,0.05) 100%);
-            position: relative;
-            overflow: hidden;
+        /* ---------- Navbar ---------- */
+        .nav {
+            position: fixed; inset: 0 0 auto 0; z-index: 1000;
+            background: rgba(255, 255, 255, .8);
+            backdrop-filter: saturate(180%) blur(14px);
+            -webkit-backdrop-filter: saturate(180%) blur(14px);
+            border-bottom: 1px solid transparent;
+            transition: border-color .2s, box-shadow .2s;
         }
+        .nav.scrolled { border-bottom-color: var(--line); box-shadow: var(--shadow-sm); }
+        .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; gap: 24px; }
+        .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; color: var(--ink); }
+        .brand-mark {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            display: grid; place-items: center; color: #fff; font-size: .95rem;
+        }
+        .nav-links { display: flex; align-items: center; gap: 32px; }
+        .nav-links a:not(.btn) { text-decoration: none; color: var(--ink-2); font-weight: 500; font-size: .95rem; transition: color .2s; }
+        .nav-links a:not(.btn):hover { color: var(--primary); }
+        .nav-actions { display: flex; align-items: center; gap: 12px; }
+        .menu-btn {
+            display: none; width: 42px; height: 42px; border-radius: 10px;
+            border: 1px solid var(--line); background: #fff; color: var(--ink);
+            align-items: center; justify-content: center; cursor: pointer; font-size: 1.1rem;
+        }
+        .menu-btn i { pointer-events: none; }   /* clicks always land on the button itself */
+
+        /* ---------- Hero ---------- */
+        .hero { padding: 140px 0 90px; position: relative; overflow: hidden; }
         .hero::before {
-            content: '';
-            position: absolute;
-            top: -20%;
-            right: -10%;
-            width: 70%;
-            height: 130%;
-            background: radial-gradient(ellipse, rgba(99,102,241,0.1) 0%, rgba(236,72,153,0) 70%);
-            pointer-events: none;
+            content: ''; position: absolute; inset: 0; z-index: -1;
+            background:
+                radial-gradient(600px 400px at 85% 10%, rgba(79, 70, 229, .10), transparent 70%),
+                radial-gradient(500px 360px at 5% 90%, rgba(219, 39, 119, .07), transparent 70%);
         }
-        .hero-wrap {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 60px;
-            align-items: center;
-            position: relative;
-            z-index: 2;
+        .hero::after {
+            content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5;
+            background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(ellipse at top, #000 20%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse at top, #000 20%, transparent 70%);
         }
-        .hero h1 {
-            font-size: clamp(2.2rem, 5vw, 3.8rem);
-            font-weight: 800;
-            line-height: 1.2;
-            margin: 0 0 20px;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+        .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 64px; align-items: center; }
+        .eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 14px 6px 6px; border-radius: 999px;
+            background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+            font-size: .85rem; font-weight: 500; color: var(--ink-2); margin-bottom: 24px;
         }
-        .hero p {
-            font-size: 1.1rem;
-            color: var(--gray);
-            margin: 0 0 32px;
-        }
-        .hero-actions {
-            display: flex;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-        .hero-stats {
-            display: flex;
-            gap: 42px;
-            margin-top: 50px;
-            padding-top: 20px;
-        }
-        .stat-item {
-            text-align: center;
-            background: rgba(255,255,255,0.5);
-            backdrop-filter: blur(8px);
-            padding: 10px 20px;
-            border-radius: 40px;
-            min-width: 110px;
-        }
-        .stat-number {
-            font-size: 2rem;
-            font-weight: 800;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            display: block;
-        }
-        .stat-label {
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: var(--gray);
-        }
-        .hero-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            border-radius: 32px;
-            padding: 32px;
-            box-shadow: var(--shadow-lg);
-            border: 1px solid rgba(255,255,255,0.6);
-            transition: all 0.3s;
-        }
-        .hero-card:hover {
-            transform: translateY(-6px);
-        }
-        .hero-card h3 {
-            font-size: 1.4rem;
-            margin: 0 0 16px;
-            font-weight: 700;
-        }
-        .hero-card ul {
-            list-style: none;
-        }
-        .hero-card li {
-            padding: 12px 0;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 500;
-        }
-        .hero-card li i {
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            font-size: 1.2rem;
-        }
+        .eyebrow .pill { background: var(--primary-50); color: var(--primary); font-weight: 600; padding: 3px 10px; border-radius: 999px; font-size: .75rem; }
+        .hero h1 { font-size: clamp(2.3rem, 4.6vw, 3.6rem); line-height: 1.1; letter-spacing: -.03em; font-weight: 800; margin-bottom: 20px; }
+        .hero h1 .hl { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .hero-lead { font-size: 1.125rem; color: var(--muted); max-width: 560px; margin-bottom: 32px; }
+        .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+        .hero-points { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 32px; color: var(--ink-2); font-size: .9rem; font-weight: 500; }
+        .hero-points span { display: inline-flex; align-items: center; gap: 8px; }
+        .hero-points i { color: #10b981; }
 
-        /* Section */
-        section {
-            padding: 90px 0;
+        /* Dashboard mockup (pure HTML/CSS) */
+        .mockup {
+            background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg); overflow: hidden; position: relative;
         }
-        .section-alt {
-            background: rgba(255,255,255,0.5);
-            backdrop-filter: blur(2px);
+        .mockup-bar { display: flex; align-items: center; gap: 6px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--bg-soft); }
+        .mockup-bar i { width: 10px; height: 10px; border-radius: 50%; background: #e2e8f0; display: block; }
+        .mockup-bar i:nth-child(1) { background: #fca5a5; } .mockup-bar i:nth-child(2) { background: #fcd34d; } .mockup-bar i:nth-child(3) { background: #86efac; }
+        .mockup-bar span { margin-left: 12px; font-size: .75rem; color: var(--muted); }
+        .mockup-body { display: grid; grid-template-columns: 56px 1fr; min-height: 340px; }
+        .mockup-side { background: #0f172a; padding: 14px 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .mockup-side b { width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,.08); display: grid; place-items: center; color: rgba(255,255,255,.55); font-size: .75rem; }
+        .mockup-side b.on { background: var(--primary); color: #fff; }
+        .mockup-main { padding: 18px; display: grid; gap: 14px; background: var(--bg-soft); }
+        .m-welcome { border-radius: 12px; padding: 14px 16px; color: #fff; background: linear-gradient(120deg, var(--primary), #7c3aed 60%, var(--accent)); }
+        .m-welcome strong { display: block; font-size: .95rem; }
+        .m-welcome small { opacity: .85; font-size: .75rem; }
+        .m-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .m-stat { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+        .m-stat i { font-size: .8rem; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 8px; }
+        .m-stat strong { display: block; font-size: 1.1rem; line-height: 1.1; }
+        .m-stat small { font-size: .7rem; color: var(--muted); }
+        .m-chart { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+        .m-chart-head { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-bottom: 10px; }
+        .m-chart-head strong { color: var(--ink); }
+        .bars { display: flex; align-items: flex-end; gap: 8px; height: 90px; }
+        .bars span { flex: 1; border-radius: 6px 6px 2px 2px; background: var(--primary-100); }
+        .bars span.hi { background: var(--primary); }
+        .float-card {
+            position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 14px;
+            box-shadow: var(--shadow-md); padding: 10px 14px; display: flex; align-items: center; gap: 10px;
+            font-size: .8rem; font-weight: 600;
         }
-        .section-title {
-            font-size: clamp(2rem, 4vw, 2.8rem);
-            font-weight: 800;
-            text-align: center;
-            margin: 0 0 16px;
-            letter-spacing: -0.02em;
-            background: var(--gradient);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
-        .section-subtitle {
-            text-align: center;
-            color: var(--gray);
-            max-width: 640px;
-            margin: 0 auto 56px;
-            font-size: 1.1rem;
-        }
+        .float-card small { display: block; font-weight: 500; color: var(--muted); font-size: .7rem; }
+        .float-card .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; }
+        .float-1 { right: -18px; top: 70px; }
+        .float-2 { left: -22px; bottom: 34px; }
+        .hero-visual { position: relative; padding: 0 12px; }
 
-        /* Features Grid */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-            gap: 32px;
-        }
-        .feature-card {
-            background: rgba(255,255,255,0.8);
-            backdrop-filter: blur(8px);
-            padding: 32px 28px;
-            border-radius: 32px;
-            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
-            border: 1px solid rgba(255,255,255,0.7);
-            box-shadow: var(--shadow-sm);
-        }
-        .feature-card:hover {
-            transform: translateY(-8px);
-            box-shadow: var(--shadow-md);
-            border-color: rgba(99,102,241,0.3);
-            background: white;
-        }
-        .feature-icon {
-            width: 64px;
-            height: 64px;
-            background: var(--gradient);
-            border-radius: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 24px;
-            transition: all 0.3s;
-        }
-        .feature-card:hover .feature-icon {
-            transform: scale(1.05) rotate(2deg);
-            box-shadow: 0 10px 20px -5px rgba(99,102,241,0.4);
-        }
-        .feature-icon i {
-            font-size: 1.8rem;
-            color: white;
-        }
-        .feature-card h4 {
-            font-size: 1.4rem;
-            font-weight: 700;
-            margin-bottom: 12px;
-        }
-        .feature-card p, .feature-card ul {
-            color: var(--gray);
-            line-height: 1.5;
-        }
-        .feature-card ul {
-            list-style: none;
-            margin-top: 12px;
-            padding-left: 0;
-        }
-        .feature-card li {
-            margin: 8px 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.9rem;
-        }
-        .feature-card li i {
-            color: var(--primary);
-            font-size: 0.8rem;
-        }
+        /* ---------- Strip ---------- */
+        .strip { border-block: 1px solid var(--line); background: var(--bg-soft); }
+        .strip-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+        .strip-item { padding: 28px 24px; display: flex; gap: 14px; align-items: flex-start; }
+        .strip-item + .strip-item { border-left: 1px solid var(--line); }
+        .strip-item i { color: var(--primary); font-size: 1.2rem; margin-top: 3px; }
+        .strip-item strong { display: block; font-size: .95rem; }
+        .strip-item span { font-size: .85rem; color: var(--muted); }
 
-        /* AI Special badge */
-        .ai-badge {
-            background: linear-gradient(120deg, #f0f4ff, #ffe6f0);
-            border-radius: 50px;
-            padding: 6px 14px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            display: inline-block;
-            margin-top: 12px;
-            color: var(--primary-dark);
-            border: 1px solid rgba(99,102,241,0.3);
-        }
+        /* ---------- Sections ---------- */
+        section { padding: 100px 0; }
+        .soft { background: var(--bg-soft); }
+        .section-head { max-width: 680px; margin: 0 auto 56px; text-align: center; }
+        .kicker { display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+        .section-head h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.2; letter-spacing: -.02em; font-weight: 800; margin-bottom: 14px; }
+        .section-head p { color: var(--muted); font-size: 1.075rem; }
 
-        /* About Section */
-        .about-content {
-            max-width: 800px;
-            margin: 0 auto;
-            text-align: center;
+        /* Features */
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+        .feature {
+            background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+            padding: 28px; transition: border-color .2s, box-shadow .2s, transform .2s;
         }
-        .about-content p {
-            font-size: 1.1rem;
-            color: var(--dark);
-            margin-bottom: 24px;
-            font-weight: 500;
+        .feature:hover { border-color: var(--primary-100); box-shadow: var(--shadow-md); transform: translateY(-3px); }
+        .f-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem; margin-bottom: 18px; }
+        .feature h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+        .feature p { color: var(--muted); font-size: .95rem; }
+        .feature.featured { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; background: linear-gradient(135deg, #fff 0%, var(--primary-50) 100%); }
+        .feature.featured ul { list-style: none; display: grid; gap: 10px; margin-top: 16px; }
+        .feature.featured li { display: flex; gap: 10px; font-size: .92rem; color: var(--ink-2); }
+        .feature.featured li i { color: var(--primary); margin-top: 4px; }
+        .scan {
+            aspect-ratio: 4 / 3; border-radius: 14px; background: #0f172a; position: relative; overflow: hidden;
+            display: grid; place-items: center;
         }
-        .tech-stack {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            margin-top: 40px;
-        }
-        .tech-badge {
-            background: white;
-            padding: 10px 24px;
-            border-radius: 60px;
-            font-weight: 600;
-            background: linear-gradient(135deg, white, #f8fafc);
-            color: var(--primary);
-            border: 1px solid rgba(99,102,241,0.2);
-            transition: all 0.2s;
-            box-shadow: var(--shadow-sm);
-        }
-        .tech-badge:hover {
-            transform: translateY(-3px);
-            border-color: var(--primary);
-            color: var(--primary-dark);
-        }
+        .scan .face { font-size: 4.5rem; color: rgba(255,255,255,.18); }
+        .scan .frame { position: absolute; inset: 22% 30%; border: 2px solid #22c55e; border-radius: 14px; }
+        .scan .line { position: absolute; left: 30%; right: 30%; height: 2px; background: #22c55e; box-shadow: 0 0 12px #22c55e; animation: scan 2.4s ease-in-out infinite; }
+        .scan .tag { position: absolute; bottom: 12px; left: 12px; right: 12px; background: rgba(255,255,255,.95); border-radius: 10px; padding: 8px 12px; font-size: .78rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .scan .tag i { color: #16a34a; }
+        @keyframes scan { 0%, 100% { top: 24%; } 50% { top: 74%; } }
 
-        /* CTA Section */
-        .cta {
-            background: var(--gradient);
-            text-align: center;
-            position: relative;
-            border-radius: 48px 48px 0 0;
-            margin-top: 20px;
+        /* Color helpers */
+        .c-indigo { background: var(--primary-50); color: var(--primary); }
+        .c-green { background: #ecfdf5; color: #059669; }
+        .c-amber { background: #fffbeb; color: #d97706; }
+        .c-sky { background: #f0f9ff; color: #0284c7; }
+        .c-pink { background: #fdf2f8; color: #db2777; }
+        .c-violet { background: #f5f3ff; color: #7c3aed; }
+
+        /* Roles */
+        .roles-tabs { display: inline-flex; gap: 6px; padding: 6px; border-radius: 14px; background: #fff; border: 1px solid var(--line); margin: 0 auto 32px; flex-wrap: wrap; justify-content: center; }
+        .roles-wrap { text-align: center; }
+        .role-tab {
+            border: 0; background: transparent; cursor: pointer; padding: 10px 18px; border-radius: 10px;
+            font: 600 .92rem 'Inter', sans-serif; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; transition: background .2s, color .2s;
         }
-        .cta::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at 20% 30%, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0) 70%);
-            pointer-events: none;
+        .role-tab[aria-selected="true"] { background: var(--primary); color: #fff; }
+        .role-panel { display: none; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 40px; box-shadow: var(--shadow-sm); }
+        .role-panel.active { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: center; }
+        .role-panel h3 { font-size: 1.6rem; letter-spacing: -.02em; margin-bottom: 10px; }
+        .role-panel > div > p { color: var(--muted); margin-bottom: 20px; }
+        .role-list { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; list-style: none; }
+        .role-list li { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-soft); font-size: .92rem; color: var(--ink-2); font-weight: 500; }
+        .role-list li i { color: var(--primary); margin-top: 3px; }
+
+        /* Steps */
+        .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; counter-reset: step; position: relative; }
+        .step { position: relative; padding: 28px 24px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); }
+        .step::before {
+            counter-increment: step; content: counter(step, decimal-leading-zero);
+            font-weight: 800; font-size: .85rem; color: var(--primary); background: var(--primary-50);
+            padding: 4px 10px; border-radius: 8px; display: inline-block; margin-bottom: 16px;
         }
-        .cta .section-title, .cta .section-subtitle {
-            color: white;
+        .step h4 { font-size: 1.05rem; margin-bottom: 6px; }
+        .step p { color: var(--muted); font-size: .92rem; }
+
+        /* About */
+        .about-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; }
+        .about-grid h2 { font-size: clamp(1.9rem, 3.4vw, 2.5rem); letter-spacing: -.02em; line-height: 1.2; margin-bottom: 18px; }
+        .about-grid p { color: var(--muted); margin-bottom: 16px; font-size: 1.02rem; }
+        .tech { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .tech div { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px 14px; text-align: center; font-weight: 600; font-size: .9rem; transition: border-color .2s, transform .2s; }
+        .tech div:hover { border-color: var(--primary-100); transform: translateY(-2px); }
+        .tech i { display: block; font-size: 1.6rem; margin-bottom: 8px; color: var(--primary); }
+
+        /* CTA */
+        .cta-box {
+            border-radius: 28px; padding: 64px 48px; text-align: center; color: #fff; position: relative; overflow: hidden;
+            background: linear-gradient(135deg, #312e81 0%, var(--primary) 50%, #7c3aed 100%);
         }
-        .cta .btn-outline {
-            border-color: white;
-            color: white;
-            background: rgba(255,255,255,0.1);
-        }
-        .cta .btn-outline:hover {
-            background: white;
-            color: var(--primary);
-        }
+        .cta-box::before { content: ''; position: absolute; inset: 0; background: radial-gradient(500px 260px at 80% 0%, rgba(255,255,255,.18), transparent 70%); pointer-events: none; }
+        .cta-box h2 { font-size: clamp(1.8rem, 3.2vw, 2.5rem); letter-spacing: -.02em; margin-bottom: 12px; position: relative; }
+        .cta-box p { opacity: .85; max-width: 560px; margin: 0 auto 28px; position: relative; }
+        .cta-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; }
 
         /* Footer */
-        footer {
-            background: #0a0f1e;
-            color: #a0aec0;
-            padding: 56px 0 24px;
-            border-top: 1px solid rgba(99,102,241,0.2);
-        }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 40px;
-            margin-bottom: 48px;
-        }
-        .footer-col h4 {
-            color: white;
-            margin-bottom: 20px;
-            font-weight: 700;
-        }
-        .footer-col p, .footer-col a {
-            color: #94a3b8;
-            text-decoration: none;
-            display: block;
-            margin-bottom: 12px;
-            transition: 0.2s;
-        }
-        .footer-col a:hover {
-            color: var(--primary-light);
-            transform: translateX(4px);
-        }
-        .social-links {
-            display: flex;
-            gap: 16px;
-            margin-top: 20px;
-        }
-        .social-links a {
-            width: 40px;
-            height: 40px;
-            background: rgba(255,255,255,0.05);
-            border-radius: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: 0.2s;
-        }
-        .social-links a:hover {
-            background: var(--primary);
-            transform: translateY(-3px);
-        }
-        .footer-bottom {
-            text-align: center;
-            padding-top: 28px;
-            border-top: 1px solid rgba(255,255,255,0.05);
+        footer { background: #0b1120; color: #94a3b8; padding: 72px 0 28px; }
+        .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 48px; }
+        footer .brand { color: #fff; margin-bottom: 14px; }
+        footer p { font-size: .92rem; max-width: 320px; }
+        footer h4 { color: #fff; font-size: .9rem; margin-bottom: 16px; }
+        footer ul { list-style: none; display: grid; gap: 10px; }
+        footer a { text-decoration: none; color: #94a3b8; font-size: .92rem; transition: color .2s; display: inline-flex; align-items: center; gap: 8px; }
+        footer a:hover { color: #fff; }
+        .socials { display: flex; gap: 10px; margin-top: 20px; }
+        .socials a { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,.06); justify-content: center; }
+        .socials a:hover { background: var(--primary); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,.08); padding-top: 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: .85rem; }
+
+        /* Reveal on scroll */
+        .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+        .reveal.in { opacity: 1; transform: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .scan .line { animation: none; }
+            html { scroll-behavior: auto; }
         }
 
-        /* Responsive */
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .hero-grid, .about-grid { grid-template-columns: 1fr; gap: 56px; }
+            .hero { padding-top: 120px; }
+            .hero-visual { max-width: 620px; margin: 0 auto; width: 100%; }
+            .features { grid-template-columns: 1fr 1fr; }
+            .feature.featured { grid-column: span 2; }
+            .steps { grid-template-columns: 1fr 1fr; }
+            .strip-grid { grid-template-columns: 1fr 1fr; }
+            .strip-item:nth-child(3) { border-left: 0; }
+            .strip-item:nth-child(n+3) { border-top: 1px solid var(--line); }
+            .role-panel.active { grid-template-columns: 1fr; gap: 28px; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+        }
         @media (max-width: 768px) {
-            .menu-btn {
-                display: flex;
-            }
+            .menu-btn { display: inline-flex; }
             .nav-links {
-                position: fixed;
-                top: 70px;
-                left: -100%;
-                width: 80%;
-                height: calc(100vh - 70px);
-                background: rgba(255,255,255,0.98);
-                backdrop-filter: blur(20px);
-                flex-direction: column;
-                padding: 40px 24px;
-                transition: left 0.3s ease;
-                box-shadow: var(--shadow-lg);
-                border-radius: 0 24px 24px 0;
-                gap: 28px;
-                align-items: flex-start;
+                position: fixed; top: 72px; left: 0; right: 0;
+                flex-direction: column; align-items: stretch; gap: 4px;
+                background: #fff; border-bottom: 1px solid var(--line); box-shadow: var(--shadow-md);
+                padding: 12px 24px 20px;
+                transform: translateY(-8px); opacity: 0; visibility: hidden;
+                transition: opacity .2s, transform .2s, visibility .2s;
             }
-            .nav-links.active {
-                left: 0;
-            }
-            .hero-wrap {
-                grid-template-columns: 1fr;
-                gap: 48px;
-            }
-            .hero {
-                padding: 120px 0 60px;
-            }
-            .hero-stats {
-                flex-wrap: wrap;
-                justify-content: center;
-                gap: 16px;
-            }
-            .features-grid {
-                grid-template-columns: 1fr;
-            }
-            .footer-grid {
-                grid-template-columns: 1fr;
-                text-align: center;
-            }
-            .social-links {
-                justify-content: center;
-            }
+            .nav-links.open { opacity: 1; transform: none; visibility: visible; }
+            .nav-links a:not(.btn) { padding: 12px 0; border-bottom: 1px solid var(--line); }
+            .nav-links .btn { margin-top: 12px; }
+            .nav-actions .btn-login-desktop { display: none; }
+            section { padding: 72px 0; }
+            .features, .steps, .role-list, .footer-grid { grid-template-columns: 1fr; }
+            .feature.featured { grid-column: auto; grid-template-columns: 1fr; }
+            .strip-grid { grid-template-columns: 1fr; }
+            .strip-item + .strip-item { border-left: 0; border-top: 1px solid var(--line); }
+            .role-panel { padding: 24px; }
+            .cta-box { padding: 48px 24px; border-radius: 22px; }
+            .float-1 { right: 0; top: -14px; }
+            .float-2 { left: 0; bottom: -18px; }
+            .tech { grid-template-columns: repeat(2, 1fr); }
         }
         @media (max-width: 480px) {
-            .hero-actions {
-                flex-direction: column;
-            }
-            .hero-actions .btn {
-                width: 100%;
-            }
-            .hero-stats {
-                flex-direction: row;
-                flex-wrap: wrap;
-            }
-        }
-
-        /* animations */
-        @keyframes float {
-            0% { transform: translateY(0px); }
-            50% { transform: translateY(-12px); }
-            100% { transform: translateY(0px); }
-        }
-        .animate-float {
-            animation: float 4s ease-in-out infinite;
-        }
-        .feature-card {
-            transition: all 0.3s;
+            .container { padding: 0 18px; }
+            .hero-actions .btn { width: 100%; }
+            .m-stats { grid-template-columns: 1fr 1fr; }
+            .m-stats .m-stat:last-child { display: none; }
+            .footer-bottom { justify-content: center; text-align: center; }
         }
     </style>
 </head>
 <body>
 
-    <header class="top-nav" id="navbar">
-        <div class="container">
-            <div class="inner">
-                <a class="brand" href="{{ route('landing') }}">NeoEdu</a>
-                <div class="menu-btn" onclick="toggleMenu()">
+    <!-- ================= NAVBAR ================= -->
+    <header class="nav" id="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="{{ route('landing') }}" aria-label="NeoEdu home">
+                <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>
+                NeoEdu
+            </a>
+
+            <nav class="nav-links" id="navLinks" aria-label="Main">
+                <a href="#features">Features</a>
+                <a href="#roles">Portals</a>
+                <a href="#how">How it works</a>
+                <a href="#about">About</a>
+                <a class="btn btn-primary" href="{{ route('login') }}"><i class="fas fa-arrow-right-to-bracket"></i> Sign in</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
                     <i class="fas fa-bars"></i>
-                </div>
-                <nav class="nav-links" id="navLinks">
-                    <a href="#features">Features</a>
-                    <a href="#about">About</a>
-                    <a href="#contact">Contact</a>
-                    <a class="btn btn-primary" href="{{ route('login') }}">Login</a>
-                </nav>
+                </button>
             </div>
         </div>
     </header>
 
     <main>
-        <!-- Hero Section -->
+        <!-- ================= HERO ================= -->
         <section class="hero">
-            <div class="container">
-                <div class="hero-wrap">
-                    <div data-aos="fade-up" data-aos-duration="800">
-                        <h1>Student Performance Evaluation & Management System.</h1>
-                        <p>
-                            Welcome to <strong>NeoEdu</strong> your all-in-one platform for managing student information, academic records, fee operations, and institutional workflows with efficiency and ease.
-                        </p>
-                        <div class="hero-actions">
-                            <a class="btn btn-primary btn-large" href="{{ route('login') }}">
-                                <i class="fas fa-rocket"></i> Login to Dashboard
-                            </a>
-                            <a class="btn btn-outline btn-large" href="#features">
-                                <i class="fas fa-play"></i> Explore Features
-                            </a>
-                        </div>
-                        <div class="hero-stats">
-                            <div class="stat-item">
-                                <span class="stat-number counter" data-target="5000">0</span>
-                                <span class="stat-label">Students Managed</span>
+            <div class="container hero-grid">
+                <div class="reveal">
+                    <span class="eyebrow"><span class="pill">New</span> AI face-recognition attendance</span>
+                    <h1>Student performance, <span class="hl">evaluated and managed</span> in one place.</h1>
+                    <p class="hero-lead">
+                        NeoEdu brings attendance, courses, timetables, assessments and results together in secure,
+                        role-based portals for administrators, teachers, students and parents.
+                    </p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary btn-lg" href="{{ route('login') }}">
+                            Sign in to dashboard <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a class="btn btn-ghost btn-lg" href="#features">
+                            <i class="fas fa-layer-group"></i> Explore features
+                        </a>
+                    </div>
+                    <div class="hero-points">
+                        <span><i class="fas fa-circle-check"></i> Role-based access</span>
+                        <span><i class="fas fa-circle-check"></i> Geo-verified attendance</span>
+                        <span><i class="fas fa-circle-check"></i> Real-time analytics</span>
+                    </div>
+                </div>
+
+                <div class="hero-visual reveal" aria-hidden="true">
+                    <div class="mockup">
+                        <div class="mockup-bar"><i></i><i></i><i></i><span>neoedu / teacher-dashboard</span></div>
+                        <div class="mockup-body">
+                            <div class="mockup-side">
+                                <b class="on"><i class="fas fa-house"></i></b>
+                                <b><i class="fas fa-book-open"></i></b>
+                                <b><i class="fas fa-calendar-days"></i></b>
+                                <b><i class="fas fa-clipboard-list"></i></b>
+                                <b><i class="fas fa-chart-simple"></i></b>
                             </div>
-                            <div class="stat-item">
-                                <span class="stat-number counter" data-target="200">0</span>
-                                <span class="stat-label">Teachers</span>
-                            </div>
-                            <div class="stat-item">
-                                <span class="stat-number counter" data-target="98">0</span>
-                                <span class="stat-label">Satisfaction Rate</span>
+                            <div class="mockup-main">
+                                <div class="m-welcome">
+                                    <strong>Welcome back 👋</strong>
+                                    <small>Here's your teaching overview for today</small>
+                                </div>
+                                <div class="m-stats">
+                                    <div class="m-stat"><i class="fas fa-book c-indigo"></i><strong>10</strong><small>Courses</small></div>
+                                    <div class="m-stat"><i class="fas fa-user-check c-green"></i><strong>94%</strong><small>Attendance</small></div>
+                                    <div class="m-stat"><i class="fas fa-list-check c-amber"></i><strong>6</strong><small>Assignments</small></div>
+                                </div>
+                                <div class="m-chart">
+                                    <div class="m-chart-head"><strong>Class performance</strong><span>This term</span></div>
+                                    <div class="bars">
+                                        <span style="height:45%"></span><span style="height:62%"></span><span style="height:54%"></span>
+                                        <span class="hi" style="height:86%"></span><span style="height:70%"></span><span style="height:78%"></span><span style="height:58%"></span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div data-aos="fade-up" data-aos-delay="200" data-aos-duration="800">
-                        <div class="hero-card animate-float">
-                            <h3><i class="fas fa-magic" style="background: var(--gradient); -webkit-background-clip:text; background-clip:text; color:transparent;"></i> Next-Gen AI Integration</h3>
-                            <ul>
-                                <li><i class="fas fa-brain"></i> AI-powered facial recognition attendance</li>
-                                <li><i class="fas fa-chart-simple"></i> Real-time performance analytics</li>
-                                <li><i class="fas fa-robot"></i> Smart reporting & predictions</li>
-                                <li><i class="fas fa-shield-alt"></i> Role-based secure dashboards</li>
-                            </ul>
-                        </div>
+                    <div class="float-card float-1">
+                        <span class="ic c-green"><i class="fas fa-face-smile"></i></span>
+                        <div>Attendance marked<small>Face verified · on campus</small></div>
+                    </div>
+                    <div class="float-card float-2">
+                        <span class="ic c-indigo"><i class="fas fa-bell"></i></span>
+                        <div>Quiz results published<small>Notified students &amp; parents</small></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Features Section -->
+        <!-- ================= STRIP ================= -->
+        <div class="strip">
+            <div class="container strip-grid">
+                <div class="strip-item"><i class="fas fa-users-gear"></i><div><strong>4 dedicated portals</strong><span>Admin, teacher, student &amp; parent</span></div></div>
+                <div class="strip-item"><i class="fas fa-fingerprint"></i><div><strong>AI attendance</strong><span>Face recognition with location check</span></div></div>
+                <div class="strip-item"><i class="fas fa-chart-line"></i><div><strong>Performance insights</strong><span>Marks, progress &amp; reports</span></div></div>
+                <div class="strip-item"><i class="fas fa-shield-halved"></i><div><strong>Secure by design</strong><span>Role-based permissions</span></div></div>
+            </div>
+        </div>
+
+        <!-- ================= FEATURES ================= -->
         <section id="features">
             <div class="container">
-                <h2 class="section-title" data-aos="fade-up">Powerful Features</h2>
-                <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">AI-driven ecosystem for modern education</p>
-                <div class="features-grid">
-                    <!-- Admin Panel Card -->
-                    <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
-                        <div class="feature-icon"><i class="fas fa-user-shield"></i></div>
-                        <h4>Admin Panel</h4>
-                        <ul>
-                            <li><i class="fas fa-check-circle"></i> Manage users & subjects data</li>
-                            <li><i class="fas fa-microchip"></i> AI training for face recognition</li>
-                            <li><i class="fas fa-database"></i> System configuration & reporting</li>
-                        </ul>
-                        <div class="ai-badge"><i class="fas fa-brain"></i> AI Admin Core</div>
+                <div class="section-head reveal">
+                    <span class="kicker">Features</span>
+                    <h2>Everything your institution needs to run academics</h2>
+                    <p>From the first class of the term to final results, NeoEdu covers the full academic cycle.</p>
+                </div>
+
+                <div class="features">
+                    <article class="feature featured reveal">
+                        <div>
+                            <div class="f-icon c-indigo"><i class="fas fa-fingerprint"></i></div>
+                            <h3>AI face-recognition attendance</h3>
+                            <p>Mark attendance in seconds. Each check-in is verified against the student's face and the campus location, so proxy attendance becomes a thing of the past.</p>
+                            <ul>
+                                <li><i class="fas fa-check"></i> Automatic face matching powered by Python</li>
+                                <li><i class="fas fa-check"></i> Geo-fenced to your campus boundary</li>
+                                <li><i class="fas fa-check"></i> Instant attendance records and analytics</li>
+                            </ul>
+                        </div>
+                        <div class="scan" aria-hidden="true">
+                            <i class="fas fa-user face"></i>
+                            <span class="frame"></span>
+                            <span class="line"></span>
+                            <div class="tag"><i class="fas fa-circle-check"></i> Match found · Present</div>
+                        </div>
+                    </article>
+
+                    <article class="feature reveal">
+                        <div class="f-icon c-green"><i class="fas fa-calendar-days"></i></div>
+                        <h3>Classes &amp; timetables</h3>
+                        <p>Organise courses, classes and weekly schedules so every teacher and student knows where to be.</p>
+                    </article>
+                    <article class="feature reveal">
+                        <div class="f-icon c-amber"><i class="fas fa-clipboard-list"></i></div>
+                        <h3>Assignments &amp; quizzes</h3>
+                        <p>Publish tasks and quizzes, collect submissions online and grade them from one place.</p>
+                    </article>
+                    <article class="feature reveal">
+                        <div class="f-icon c-sky"><i class="fas fa-square-poll-vertical"></i></div>
+                        <h3>Mid &amp; final marks</h3>
+                        <p>Record exam results and generate clear, consistent performance reports for every student.</p>
+                    </article>
+                    <article class="feature reveal">
+                        <div class="f-icon c-violet"><i class="fas fa-chart-pie"></i></div>
+                        <h3>Analytics &amp; reports</h3>
+                        <p>Track department progress, get alerts on results and spot students who need support early.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ROLES ================= -->
+        <section id="roles" class="soft">
+            <div class="container">
+                <div class="section-head reveal">
+                    <span class="kicker">Portals</span>
+                    <h2>A focused workspace for every role</h2>
+                    <p>Each user sees only what they need, with permissions enforced throughout the system.</p>
+                </div>
+
+                <div class="roles-wrap reveal">
+                    <div class="roles-tabs" role="tablist" aria-label="User roles">
+                        <button class="role-tab" role="tab" aria-selected="true" aria-controls="role-admin" id="tab-admin"><i class="fas fa-user-shield"></i> Admin</button>
+                        <button class="role-tab" role="tab" aria-selected="false" aria-controls="role-teacher" id="tab-teacher"><i class="fas fa-chalkboard-user"></i> Teacher</button>
+                        <button class="role-tab" role="tab" aria-selected="false" aria-controls="role-student" id="tab-student"><i class="fas fa-user-graduate"></i> Student</button>
+                        <button class="role-tab" role="tab" aria-selected="false" aria-controls="role-parent" id="tab-parent"><i class="fas fa-people-roof"></i> Parent</button>
                     </div>
-                    <!-- Student Panel Card -->
-                    <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
-                        <div class="feature-icon"><i class="fas fa-user-graduate"></i></div>
-                        <h4>Student Panel</h4>
-                        <ul>
+
+                    <div class="role-panel active" role="tabpanel" id="role-admin" aria-labelledby="tab-admin">
+                        <div>
+                            <h3>Administrator</h3>
+                            <p>Full control over users, academic structure and system settings, with institution-wide reporting.</p>
+                            <a class="btn btn-primary" href="{{ route('login') }}">Admin sign in <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <ul class="role-list">
+                            <li><i class="fas fa-users"></i> Manage users, teachers and students</li>
+                            <li><i class="fas fa-book"></i> Set up courses and classes</li>
+                            <li><i class="fas fa-microchip"></i> Train face-recognition data</li>
+                            <li><i class="fas fa-sliders"></i> Configure system settings</li>
+                        </ul>
+                    </div>
+
+                    <div class="role-panel" role="tabpanel" id="role-teacher" aria-labelledby="tab-teacher">
+                        <div>
+                            <h3>Teacher</h3>
+                            <p>Run classes efficiently, from taking attendance to publishing results and tracking progress.</p>
+                            <a class="btn btn-primary" href="{{ route('login') }}">Teacher sign in <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <ul class="role-list">
+                            <li><i class="fas fa-camera"></i> Mark attendance with face recognition</li>
+                            <li><i class="fas fa-cloud-arrow-up"></i> Upload assignments and quizzes</li>
+                            <li><i class="fas fa-star"></i> Enter mid and final marks</li>
+                            <li><i class="fas fa-calendar-week"></i> View classes and timetable</li>
+                        </ul>
+                    </div>
+
+                    <div class="role-panel" role="tabpanel" id="role-student" aria-labelledby="tab-student">
+                        <div>
+                            <h3>Student</h3>
+                            <p>Stay on top of coursework, attendance and grades from any device.</p>
+                            <a class="btn btn-primary" href="{{ route('login') }}">Student sign in <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <ul class="role-list">
                             <li><i class="fas fa-calendar-check"></i> View attendance records</li>
-                            <li><i class="fas fa-tasks"></i> View & submit tasks</li>
-                            <li><i class="fas fa-chart-line"></i> Check grades & performance reports</li>
+                            <li><i class="fas fa-list-check"></i> Submit assignments and quizzes</li>
+                            <li><i class="fas fa-chart-line"></i> Check grades and reports</li>
+                            <li><i class="fas fa-clock"></i> See the class timetable</li>
                         </ul>
-                        <div class="ai-badge"><i class="fas fa-chart-pie"></i> Real-time Insights</div>
                     </div>
-                    <!-- Teacher Panel Card -->
-                    <div class="feature-card" data-aos="fade-up" data-aos-delay="400">
-                        <div class="feature-icon"><i class="fas fa-chalkboard-user"></i></div>
-                        <h4>Teacher Panel</h4>
-                        <ul>
-                            <li><i class="fas fa-camera"></i> Mark attendance (AI facial recognition)</li>
-                            <li><i class="fas fa-cloud-upload-alt"></i> Upload tasks & assignments</li>
-                            <li><i class="fas fa-star"></i> Assign grades & generate performance reports</li>
+
+                    <div class="role-panel" role="tabpanel" id="role-parent" aria-labelledby="tab-parent">
+                        <div>
+                            <h3>Parent</h3>
+                            <p>Follow your child's academic journey with real-time visibility and alerts.</p>
+                            <a class="btn btn-primary" href="{{ route('login') }}">Parent sign in <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                        <ul class="role-list">
+                            <li><i class="fas fa-chart-simple"></i> Monitor performance</li>
+                            <li><i class="fas fa-bell"></i> Attendance and grade alerts</li>
+                            <li><i class="fas fa-file-lines"></i> View result reports</li>
+                            <li><i class="fas fa-route"></i> Track academic progress</li>
                         </ul>
-                        <div class="ai-badge"><i class="fas fa-face-smile"></i> Smart Grading</div>
-                    </div>
-                    <!-- Parent Panel Card -->
-                    <div class="feature-card" data-aos="fade-up" data-aos-delay="500">
-                        <div class="feature-icon"><i class="fas fa-heart"></i></div>
-                        <h4>Parent Panel</h4>
-                        <ul>
-                            <li><i class="fas fa-chart-simple"></i> Monitor real-time performance</li>
-                            <li><i class="fas fa-bell"></i> Attendance & grade alerts</li>
-                            <li><i class="fas fa-file-signature"></i> Track child's academic journey</li>
-                        </ul>
-                        <div class="ai-badge"><i class="fas fa-eye"></i> Live Tracking</div>
-                    </div>
-                    <!-- AI Attendance Special Card -->
-                    <div class="feature-card" data-aos="fade-up" data-aos-delay="600">
-                        <div class="feature-icon"><i class="fas fa-fingerprint"></i></div>
-                        <h4>AI Attendance </h4>
-                        <ul>
-                            <li><i class="fas fa-video"></i> Automatic facial recognition marking</li>
-                            <li><i class="fas fa-clock"></i> Real-time presence tracking</li>
-                            <li><i class="fas fa-chart-line"></i> Attendance analytics dashboard</li>
-                        </ul>
-                        <div class="ai-badge"><i class="fas fa-microchip"></i> Powered by Python</div>
-                    </div>
-                    <!-- Additional Analytics Module -->
-                    <div class="feature-card" data-aos="fade-up" data-aos-delay="700">
-                        <div class="feature-icon"><i class="fas fa-chart-column"></i></div>
-                        <h4>Performance Analytics</h4>
-                        <ul>
-                            <li><i class="fas fa-chart-gantt"></i> Student progress prediction</li>
-                            <li><i class="fas fa-file-alt"></i> Automated report generation</li>
-                            <li><i class="fas fa-envelope-open-text"></i> Smart notifications & insights</li>
-                        </ul>
-                        <div class="ai-badge"><i class="fas fa-chart-line"></i> By Reports</div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- About Section -->
-        <section id="about" class="section-alt">
+        <!-- ================= HOW IT WORKS ================= -->
+        <section id="how">
             <div class="container">
-                <h2 class="section-title" data-aos="fade-up">About This Project</h2>
-                <div class="about-content">
-                    <p data-aos="fade-up" data-aos-delay="100">
-                        <strong>NeoEdu</strong>  an intelligent Student Management System designed to digitize and streamline academic and administrative operations for modern educational institutions. Built with modern web technologies, NeoEdu delivers a secure, scalable, and user-friendly platform that centralizes the management of students, teachers, examinations, fees, and academic records in one unified solution.
+                <div class="section-head reveal">
+                    <span class="kicker">How it works</span>
+                    <h2>From setup to results in four steps</h2>
+                </div>
+                <div class="steps">
+                    <div class="step reveal"><h4>Set up the institution</h4><p>Admins add users, courses, classes and the campus location.</p></div>
+                    <div class="step reveal"><h4>Teach and track</h4><p>Teachers take AI-verified attendance and publish coursework.</p></div>
+                    <div class="step reveal"><h4>Learn and submit</h4><p>Students follow the timetable, submit work and take quizzes.</p></div>
+                    <div class="step reveal"><h4>Evaluate and report</h4><p>Marks become reports and insights for teachers and parents.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ABOUT ================= -->
+        <section id="about" class="soft">
+            <div class="container about-grid">
+                <div class="reveal">
+                    <span class="kicker">About the project</span>
+                    <h2>Built to modernise academic management</h2>
+                    <p>
+                        <strong>NeoEdu</strong> is a Student Performance Evaluation &amp; Management System that digitises
+                        and streamlines the academic and administrative work of modern institutions.
                     </p>
-                    
-                    <div class="tech-stack" data-aos="fade-up" data-aos-delay="300">
-                        <span class="tech-badge">Laravel</span>
-                        <span class="tech-badge">MySQL</span>
-                        <span class="tech-badge">Bootstrap</span>
-                        <span class="tech-badge">jQuery</span>
-                        <span class="tech-badge">REST API</span>
-                        <span class="tech-badge">Face Recognition AI</span>
-                    </div>
+                    <p>
+                        It centralises students, teachers, attendance, assessments and results in one secure,
+                        scalable platform, developed as a Final Year Project.
+                    </p>
+                </div>
+                <div class="tech reveal">
+                    <div><i class="fab fa-laravel"></i>Laravel</div>
+                    <div><i class="fas fa-database"></i>MySQL</div>
+                    <div><i class="fab fa-python"></i>Python AI</div>
+                    <div><i class="fab fa-bootstrap"></i>Bootstrap</div>
+                    <div><i class="fas fa-code"></i>jQuery</div>
+                    <div><i class="fas fa-plug"></i>REST API</div>
                 </div>
             </div>
         </section>
 
-        <!-- CTA Section -->
-        <section id="contact" class="cta">
+        <!-- ================= CTA ================= -->
+        <section id="contact">
             <div class="container">
-                <h2 class="section-title" data-aos="fade-up">Ready to Get Started?</h2>
-                <p class="section-subtitle" data-aos="fade-up" data-aos-delay="100">
-                    Authorized users can sign in to access the full dashboard and all project tools
-                </p>
-                <a class="btn btn-outline btn-large" href="{{ route('login') }}" data-aos="zoom-in" data-aos-delay="200">
-                    <i class="fas fa-arrow-right"></i> Login to Dashboard
-                </a>
+                <div class="cta-box reveal">
+                    <h2>Ready to get started?</h2>
+                    <p>Authorised users can sign in to access their dashboard and all tools for their role.</p>
+                    <div class="cta-actions">
+                        <a class="btn btn-white btn-lg" href="{{ route('login') }}">Sign in to dashboard <i class="fas fa-arrow-right"></i></a>
+                        <a class="btn btn-outline-white btn-lg" href="mailto:support@neoedu.com"><i class="fas fa-envelope"></i> Contact support</a>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
+    <!-- ================= FOOTER ================= -->
     <footer>
         <div class="container">
             <div class="footer-grid">
-                <div class="footer-col">
-                    <h4>NeoEdu</h4>
-                    <p>A comprehensive Student Management System for modern educational institutions.</p>
-                    <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#"><i class="fab fa-github"></i></a>
+                <div>
+                    <a class="brand" href="{{ route('landing') }}">
+                        <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span> NeoEdu
+                    </a>
+                    <p>A student performance evaluation and management system for modern educational institutions.</p>
+                    <div class="socials">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" aria-label="X / Twitter"><i class="fab fa-x-twitter"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" aria-label="GitHub"><i class="fab fa-github"></i></a>
                     </div>
                 </div>
-                <div class="footer-col">
-                    <h4>Quick Links</h4>
-                    <a href="#features">Features</a>
-                    <a href="#about">About</a>
-                    <a href="{{ route('login') }}">Login</a>
+                <div>
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#roles">Portals</a></li>
+                        <li><a href="#how">How it works</a></li>
+                        <li><a href="{{ route('login') }}">Sign in</a></li>
+                    </ul>
                 </div>
-                <div class="footer-col">
+                <div>
                     <h4>Contact</h4>
-                    <a href="mailto:support@neoedu.com">
-                        <i class="fas fa-envelope"></i> support@neoedu.com
-                    </a>
-                    @if(!empty($contact_phone))
-                    <a href="tel:{{ preg_replace('/\s+/', '', $contact_phone) }}">
-                        <i class="fas fa-phone"></i> {{ $contact_phone }}
-                    </a>
-                    @endif
+                    <ul>
+                        <li><a href="mailto:support@neoedu.com"><i class="fas fa-envelope"></i> support@neoedu.com</a></li>
+                        @if(!empty($contact_phone))
+                            <li><a href="tel:{{ preg_replace('/\s+/', '', $contact_phone) }}"><i class="fas fa-phone"></i> {{ $contact_phone }}</a></li>
+                        @endif
+                    </ul>
                 </div>
-                <div class="footer-col">
+                <div>
                     <h4>Legal</h4>
-                    <a href="{{ route('privacy_policy') }}">Privacy Policy</a>
-                    <a href="{{ route('terms_of_use') }}">Terms of Use</a>
+                    <ul>
+                        <li><a href="{{ route('privacy_policy') }}">Privacy Policy</a></li>
+                        <li><a href="{{ route('terms_of_use') }}">Terms of Use</a></li>
+                    </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>© {{ now()->year }} NeoEdu. All rights reserved. | Final Year Project</p>
+                <span>© {{ now()->year }} NeoEdu. All rights reserved.</span>
+                <span>Final Year Project</span>
             </div>
         </div>
     </footer>
 
-    <!-- Scripts -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({ duration: 800, once: true, offset: 100 });
-        function toggleMenu() { document.getElementById('navLinks').classList.toggle('active'); }
-        window.addEventListener('scroll', () => {
-            const navbar = document.getElementById('navbar');
-            if (window.scrollY > 50) navbar.classList.add('scrolled');
-            else navbar.classList.remove('scrolled');
-        });
-        const counters = document.querySelectorAll('.counter');
-        const speed = 200;
-        const animateCounters = () => {
-            counters.forEach(counter => {
-                const target = +counter.getAttribute('data-target');
-                const count = +counter.innerText;
-                const increment = target / speed;
-                if (count < target) { counter.innerText = Math.ceil(count + increment); setTimeout(animateCounters, 1); } 
-                else { counter.innerText = target; }
+        (function () {
+            // Navbar shadow on scroll
+            var navbar = document.getElementById('navbar');
+            var onScroll = function () { navbar.classList.toggle('scrolled', window.scrollY > 10); };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            // Mobile menu
+            var menuBtn = document.getElementById('menuBtn');
+            var navLinks = document.getElementById('navLinks');
+            function setMenu(open) {
+                navLinks.classList.toggle('open', open);
+                menuBtn.setAttribute('aria-expanded', open);
+                menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+                // Swap the icon class instead of replacing the element, so the clicked target stays in the DOM
+                var icon = menuBtn.querySelector('i');
+                icon.classList.toggle('fa-bars', !open);
+                icon.classList.toggle('fa-xmark', open);
+            }
+            menuBtn.addEventListener('click', function (e) {
+                e.stopPropagation();   // don't let the "click outside" handler see this click
+                setMenu(!navLinks.classList.contains('open'));
             });
-        };
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => { if(entry.isIntersecting) { animateCounters(); observer.unobserve(entry.target); } });
-        }, { threshold: 0.5 });
-        const statsSection = document.querySelector('.hero-stats');
-        if(statsSection) observer.observe(statsSection);
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if(target) { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); if(window.innerWidth <= 768) document.getElementById('navLinks').classList.remove('active'); }
+            navLinks.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+            document.addEventListener('click', function (e) {
+                if (navLinks.classList.contains('open') && !navLinks.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
             });
-        });
-        document.addEventListener('click', function(e) {
-            const navLinks = document.getElementById('navLinks');
-            const menuBtn = document.querySelector('.menu-btn');
-            if(window.innerWidth <= 768 && navLinks.classList.contains('active') && !navLinks.contains(e.target) && !menuBtn.contains(e.target)) navLinks.classList.remove('active');
-        });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+            window.addEventListener('resize', function () { if (window.innerWidth > 768) setMenu(false); });
+
+            // Role tabs
+            var tabs = document.querySelectorAll('.role-tab');
+            tabs.forEach(function (tab) {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(function (t) {
+                        t.setAttribute('aria-selected', 'false');
+                        document.getElementById(t.getAttribute('aria-controls')).classList.remove('active');
+                    });
+                    tab.setAttribute('aria-selected', 'true');
+                    document.getElementById(tab.getAttribute('aria-controls')).classList.add('active');
+                });
+            });
+
+            // Reveal on scroll (no external library)
+            var items = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                items.forEach(function (el) { io.observe(el); });
+            } else {
+                items.forEach(function (el) { el.classList.add('in'); });
+            }
+        })();
     </script>
 </body>
 </html>

@@ -1,427 +1,391 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-
 <head>
     <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="NeoEdu - Student Management and Evaluation System">
-    <meta name="author" content="Your Institution Name">
-    
-    <title>{{ config('app.name', 'NeoEdu') }} | Secure Portal</title>
+    <meta name="description" content="Sign in to NeoEdu, the Student Performance Evaluation & Management System.">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Sign in | {{ config('app.name', 'NeoEdu') }}</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Font Awesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
+
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        :root {
+            --primary: #4f46e5;
+            --primary-600: #4338ca;
+            --primary-50: #eef2ff;
+            --primary-100: #e0e7ff;
+            --accent: #db2777;
+            --ink: #0f172a;
+            --ink-2: #334155;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --bg-soft: #f8fafc;
+            --danger: #dc2626;
+            --danger-50: #fef2f2;
+            --danger-100: #fecaca;
         }
-        
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
-            overflow: hidden;
-            height: 100vh;
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            color: var(--ink);
+            background: #fff;
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
         }
-        
-        .brand-gradient {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+        a { color: inherit; }
+        :focus-visible { outline: 3px solid var(--primary-100); outline-offset: 2px; border-radius: 6px; }
+
+        .auth { display: grid; grid-template-columns: 5fr 6fr; min-height: 100vh; min-height: 100dvh; }
+
+        /* ---------- Brand panel ---------- */
+        .brand-panel {
+            position: sticky; top: 0; height: 100vh; height: 100dvh;
+            color: #fff; padding: 44px 52px;
+            display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+            background: linear-gradient(150deg, #312e81 0%, var(--primary) 45%, #7c3aed 100%);
+            overflow: hidden; isolation: isolate;
         }
-        
-        .accent-border {
-            border-left: 4px solid #ffffff;
+        .brand-panel::before {
+            content: ''; position: absolute; inset: 0; z-index: -1; opacity: .35;
+            background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse at 30% 20%, #000 10%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse at 30% 20%, #000 10%, transparent 70%);
         }
-        
-        .btn-gradient {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
-            transition: all 0.3s ease;
+        .brand-panel::after {
+            content: ''; position: absolute; z-index: -1; width: 520px; height: 520px; right: -200px; bottom: -200px;
+            background: radial-gradient(circle, rgba(219, 39, 119, .45), transparent 65%);
         }
-        
-        .btn-gradient:hover {
-            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #f472b6 100%);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+        .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.3rem; letter-spacing: -.02em; }
+        .brand-mark { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-size: .95rem; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); }
+
+        .brand-copy h1 { font-size: clamp(1.8rem, 2.6vw, 2.4rem); line-height: 1.15; letter-spacing: -.025em; font-weight: 800; margin-bottom: 14px; }
+        .brand-copy > p { color: rgba(255,255,255,.78); max-width: 440px; margin-bottom: 30px; }
+
+        .highlights { list-style: none; display: grid; gap: 12px; max-width: 440px; }
+        .highlights li {
+            display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 14px;
+            background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
         }
-        
-        /* Floating animation for illustrations */
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-15px);
-            }
+        .highlights .ic { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(255,255,255,.14); }
+        .highlights strong { display: block; font-size: .92rem; font-weight: 600; }
+        .highlights span { font-size: .82rem; color: rgba(255,255,255,.7); }
+
+        .brand-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: .8rem; color: rgba(255,255,255,.6); }
+        .brand-foot a { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+        .brand-foot a:hover { color: #fff; }
+
+        /* ---------- Form panel ---------- */
+        .form-panel { display: flex; flex-direction: column; padding: 28px 24px; background: #fff; }
+        .form-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; max-width: 440px; width: 100%; margin: 0 auto; }
+        .mobile-brand { display: none; color: var(--ink); }
+        .mobile-brand .brand-mark { background: linear-gradient(135deg, var(--primary), var(--accent)); border: 0; color: #fff; }
+        .back-link { margin-left: auto; text-decoration: none; font-size: .88rem; font-weight: 500; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; transition: background .2s, color .2s; }
+        .back-link:hover { background: var(--bg-soft); color: var(--ink); }
+
+        .form-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 0; }
+        .card { width: 100%; max-width: 440px; }
+        .card-head { margin-bottom: 28px; }
+        .card-head h2 { font-size: 1.85rem; letter-spacing: -.025em; font-weight: 800; margin-bottom: 6px; }
+        .card-head p { color: var(--muted); }
+
+        .alert {
+            display: flex; gap: 12px; padding: 14px 16px; border-radius: 12px; margin-bottom: 22px;
+            background: var(--danger-50); border: 1px solid var(--danger-100); color: #991b1b; font-size: .9rem;
         }
-        
-        .float-animation {
-            animation: float 4s ease-in-out infinite;
+        .alert i { color: var(--danger); margin-top: 3px; }
+        .alert strong { display: block; margin-bottom: 2px; }
+        .alert ul { padding-left: 18px; }
+
+        .field { margin-bottom: 18px; }
+        .field-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+        .field label { font-size: .88rem; font-weight: 600; color: var(--ink-2); }
+        .link { font-size: .85rem; font-weight: 600; color: var(--primary); text-decoration: none; }
+        .link:hover { color: var(--primary-600); text-decoration: underline; }
+
+        .input-wrap { position: relative; }
+        .input-wrap > i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: .95rem; pointer-events: none; transition: color .2s; }
+        .input {
+            width: 100%; height: 50px; padding: 0 16px 0 46px;
+            font: 500 .95rem 'Inter', sans-serif; color: var(--ink);
+            background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px;
+            transition: border-color .2s, box-shadow .2s, background .2s;
         }
-        
-        .float-animation-delayed {
-            animation: float 5s ease-in-out infinite 1s;
+        .input::placeholder { color: #94a3b8; font-weight: 400; }
+        .input:hover { border-color: #cbd5e1; }
+        .input:focus { outline: none; background: #fff; border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-50); }
+        .input-wrap:focus-within > i { color: var(--primary); }
+        .input.has-toggle { padding-right: 50px; }
+        .input.is-invalid { border-color: var(--danger); background: #fff; }
+        .input.is-invalid:focus { box-shadow: 0 0 0 4px var(--danger-50); }
+
+        .toggle-pass {
+            position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+            width: 38px; height: 38px; border: 0; border-radius: 10px; background: transparent;
+            color: #94a3b8; cursor: pointer; display: grid; place-items: center; transition: color .2s, background .2s;
         }
-        
-        .float-animation-slow {
-            animation: float 6s ease-in-out infinite 0.5s;
+        .toggle-pass:hover { color: var(--primary); background: var(--primary-50); }
+        .toggle-pass i { pointer-events: none; }
+
+        .error-text { color: var(--danger); font-size: .8rem; margin-top: 6px; display: flex; gap: 6px; align-items: center; }
+        .caps-hint { display: none; color: #b45309; font-size: .8rem; margin-top: 6px; gap: 6px; align-items: center; }
+        .caps-hint.show { display: flex; }
+
+        .row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 24px; }
+        .check { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: .9rem; color: var(--ink-2); user-select: none; }
+        .check input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+
+        .btn-submit {
+            width: 100%; height: 52px; border: 0; border-radius: 12px; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+            font: 600 1rem 'Inter', sans-serif; color: #fff; background: var(--primary);
+            box-shadow: 0 10px 24px -10px rgba(79, 70, 229, .7);
+            transition: background .2s, transform .15s, box-shadow .2s;
         }
-        
-        /* Custom focus ring */
-        .focus-ring-custom:focus {
-            ring: 2px solid #6366f1;
-            ring-offset: 2px;
-            outline: none;
+        .btn-submit:hover { background: var(--primary-600); box-shadow: 0 14px 28px -12px rgba(79, 70, 229, .8); }
+        .btn-submit:active { transform: scale(.99); }
+        .btn-submit:disabled { opacity: .8; cursor: wait; }
+        .spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: spin .8s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .help { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line); text-align: center; font-size: .88rem; color: var(--muted); }
+        .help a { color: var(--primary); font-weight: 600; text-decoration: none; }
+        .help a:hover { text-decoration: underline; }
+
+        .form-foot { max-width: 440px; width: 100%; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; font-size: .8rem; color: #94a3b8; }
+        .form-foot a { text-decoration: none; }
+        .form-foot a:hover { color: var(--ink-2); }
+        .form-foot nav { display: flex; gap: 16px; }
+
+        /* ---------- Responsive ---------- */
+        @media (max-width: 1024px) {
+            .auth { grid-template-columns: 1fr; }
+            .brand-panel { display: none; }
+            .mobile-brand { display: inline-flex; }
+            .form-panel { background: linear-gradient(180deg, var(--primary-50) 0%, #fff 280px); min-height: 100vh; min-height: 100dvh; }
+            .card { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 32px 28px; box-shadow: 0 20px 40px -24px rgba(15, 23, 42, .25); }
         }
-        
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+        @media (max-width: 480px) {
+            .form-panel { padding: 20px 16px; }
+            .card { padding: 26px 20px; border-radius: 18px; }
+            .card-head h2 { font-size: 1.55rem; }
+            .back-link span { display: none; }
+            .form-foot { justify-content: center; text-align: center; }
+            .input { font-size: 16px; } /* prevents iOS zoom on focus */
         }
-        
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
+        @media (max-height: 760px) and (min-width: 1025px) {
+            .brand-panel { padding: 32px 44px; }
+            .highlights li:nth-child(3) { display: none; }
         }
-        
-        ::-webkit-scrollbar-thumb {
-            background: #6366f1;
-            border-radius: 10px;
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-            background: #8b5cf6;
-        }
-        
-        /* Loading spinner */
-        .loading-spinner {
-            display: inline-block;
-            width: 18px;
-            height: 18px;
-            border: 2px solid rgba(255,255,255,0.3);
-            border-radius: 50%;
-            border-top-color: white;
-            animation: spin 0.8s linear infinite;
-        }
-        
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-        
-        /* Illustration container */
-        .illustration-container {
-            position: relative;
-            min-height: 160px;
-            margin: 30px 0;
-        }
-        
-        .floating-shape {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            filter: blur(20px);
-        }
-        
-        /* Feature cards */
-        .feature-card {
-            transition: all 0.3s ease;
-        }
-        
-        .feature-card:hover {
-            transform: translateX(5px);
-            background: rgba(255, 255, 255, 0.15);
-        }
-        
-        /* Left side content - no scroll */
-        .left-side-content {
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            overflow: hidden;
-        }
-        
-        /* Scrollable right side */
-        .right-side-scroll {
-            overflow-y: auto;
-            height: 100vh;
-        }
-        
-        /* Hide scrollbar for cleaner look on left side */
-        .left-side-content::-webkit-scrollbar {
-            display: none;
-        }
-        
-        /* Static logo - no animation */
-        .logo-icon {
-            transition: all 0.3s ease;
-        }
-        
-        .logo-icon:hover {
-            transform: scale(1.05);
-        }
-        
-        /* Custom brand text styling */
-        .brand-text {
-            font-size: 1.75rem;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-        }
-        
-        @media (min-width: 768px) {
-            .brand-text {
-                font-size: 2rem;
-            }
-        }
+        @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
     </style>
 </head>
+<body>
+    <div class="auth">
+        <!-- ================= Brand panel (desktop) ================= -->
+        <aside class="brand-panel" aria-hidden="false">
+            <a class="brand" href="{{ route('landing') }}">
+                <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span> NeoEdu
+            </a>
 
-<body class="bg-slate-50 text-slate-900 font-['Plus_Jakarta_Sans'] overflow-hidden">
+            <div class="brand-copy">
+                <h1>Student Performance Evaluation &amp; Management System</h1>
+                <p>Attendance, coursework, timetables and results in one secure, role-based workspace.</p>
 
-    <div class="flex h-screen">
-        <!-- Left Side - Brand Section with Animated Illustrations - NO SCROLL -->
-        <div class="hidden lg:flex w-5/12 brand-gradient flex-col justify-between p-12 text-white relative left-side-content">
-            <!-- Background Pattern -->
-            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#ffffff 0.5px, transparent 0.5px); background-size: 24px 24px;"></div>
-            
-            <!-- Animated Floating Background Shapes -->
-            <div class="floating-shape w-64 h-64 -top-20 -right-20"></div>
-            <div class="floating-shape w-96 h-96 -bottom-40 -left-20 bg-white/5"></div>
-            
-            <!-- Top Section with Static Logo -->
-            <div class="relative z-10">
-                <div class="flex items-center gap-3 mb-8">
-                    <div class="h-10 w-10 bg-white/20 rounded-xl flex items-center justify-center shadow-lg logo-icon">
-                        <i class="fas fa-graduation-cap text-white text-lg"></i>
-                    </div>
-                    <span class="brand-text font-bold tracking-tight">NeoEdu</span>
-                </div>
-            </div>
-            
-            <!-- Middle Section - All content fits without scroll -->
-            <div class="relative z-10 flex-1 flex flex-col justify-center">
-                <h1 class="text-4xl font-bold leading-tight mb-4">
-                    Student Performance Evaluation<br>
-                    & Management System.
-                </h1>
-                <p class="text-white/80 text-base leading-relaxed mb-6">
-                    A high-performance management system designed for real-time tracking with data-driven academic intelligence
-                </p>
-                
-                <!-- Animated Illustrations below the text -->
-                <div class="illustration-container">
-                    <!-- Floating Student Illustration -->
-                    <div class="float-animation absolute left-0 top-0">
-                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
-                            <i class="fas fa-user-graduate text-3xl text-white/90"></i>
-                            <div class="mt-1 text-xs text-white/70">Smart Learning</div>
-                        </div>
-                    </div>
-                    
-                    <!-- Floating Analytics Illustration -->
-                    <div class="float-animation-delayed absolute right-0 top-0">
-                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
-                            <i class="fas fa-chart-line text-3xl text-white/90"></i>
-                            <div class="mt-1 text-xs text-white/70">Analytics</div>
-                        </div>
-                    </div>
-                    
-                    <!-- Floating AI Illustration -->
-                    <div class="float-animation-slow absolute left-20 bottom-0">
-                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
-                            <i class="fas fa-microchip text-3xl text-white/90"></i>
-                            <div class="mt-1 text-xs text-white/70">AI Powered</div>
-                        </div>
-                    </div>
-                    
-                    <!-- Floating Security Illustration -->
-                    <div class="float-animation absolute right-16 bottom-0">
-                        <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/20">
-                            <i class="fas fa-shield-alt text-3xl text-white/90"></i>
-                            <div class="mt-1 text-xs text-white/70">Secure</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Feature Cards -->
-                <div class="space-y-3 mt-4">
-                    <div class="feature-card p-3 bg-white/5 backdrop-blur-md rounded-xl border border-white/10 accent-border">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-face-smile-beam text-white text-lg"></i>
-                            <div>
-                                <p class="text-sm font-semibold text-white">AI-Powered Attendance</p>
-                                <p class="text-xs text-white/60">Face-recognition & biometric integration ready</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="feature-card p-3 bg-white/5 backdrop-blur-md rounded-xl border border-white/10">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-chart-line text-white text-lg"></i>
-                            <div>
-                                <p class="text-sm font-semibold text-white">Advanced Analytics</p>
-                                <p class="text-xs text-white/60">Real-time performance tracking & insights</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="feature-card p-3 bg-white/5 backdrop-blur-md rounded-xl border border-white/10">
-                        <div class="flex items-center gap-3">
-                            <i class="fas fa-shield-alt text-white text-lg"></i>
-                            <div>
-                                <p class="text-sm font-semibold text-white">Secure Platform</p>
-                                <p class="text-xs text-white/60">Enterprise-grade security & data protection</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <ul class="highlights">
+                    <li>
+                        <span class="ic"><i class="fas fa-fingerprint"></i></span>
+                        <div><strong>AI face-recognition attendance</strong><span>Verified by face and campus location</span></div>
+                    </li>
+                    <li>
+                        <span class="ic"><i class="fas fa-chart-line"></i></span>
+                        <div><strong>Performance analytics</strong><span>Marks, progress and reports in real time</span></div>
+                    </li>
+                    <li>
+                        <span class="ic"><i class="fas fa-shield-halved"></i></span>
+                        <div><strong>Role-based access</strong><span>Each user sees only what they need</span></div>
+                    </li>
+                </ul>
             </div>
 
-            <!-- Bottom Section - Version Info -->
-            <div class="relative z-10 mt-6">
-                <p class="text-xs text-white/40 font-medium uppercase tracking-widest">
-                    System Version 3.0 // {{ now()->year }}
-                </p>
+            <div class="brand-foot">
+                <span>© {{ now()->year }} NeoEdu</span>
+                <a href="{{ route('landing') }}"><i class="fas fa-arrow-left"></i> Back to website</a>
             </div>
-        </div>
+        </aside>
 
-        <!-- Right Side - Login Form (Scrollable) -->
-        <div class="w-full lg:w-7/12 flex items-center justify-center p-6 md:p-8 bg-white right-side-scroll">
-            <div class="w-full max-w-md">
-                <!-- Mobile Logo -->
-                <div class="lg:hidden text-center mb-8">
-                    <div class="flex items-center justify-center gap-2 mb-4">
-                        <div class="h-10 w-10 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg">
-                            <i class="fas fa-graduation-cap text-white text-lg"></i>
-                        </div>
-                        <span class="text-2xl font-bold tracking-tight text-slate-900">NeoEdu</span>
+        <!-- ================= Form panel ================= -->
+        <main class="form-panel">
+            <div class="form-top">
+                <a class="brand mobile-brand" href="{{ route('landing') }}">
+                    <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span> NeoEdu
+                </a>
+                <a class="back-link" href="{{ route('landing') }}"><i class="fas fa-house"></i> <span>Home</span></a>
+            </div>
+
+            <div class="form-wrap">
+                <div class="card">
+                    <div class="card-head">
+                        <h2>Welcome back</h2>
+                        <p>Sign in to your NeoEdu account to continue.</p>
                     </div>
-                    <h2 class="text-2xl font-bold text-slate-900">Welcome Back</h2>
-                    <p class="text-slate-500 text-sm mt-1">Sign in to continue</p>
-                </div>
-
-                <!-- Desktop Header -->
-                <div class="hidden lg:block text-center mb-8">
-                    <h2 class="text-3xl font-bold text-slate-900 tracking-tight">Secure Portal Access</h2>
-                    <p class="text-slate-500 mt-2">Log in to manage student performance data</p>
-                </div>
-
-                <!-- Login Form -->
-                <form method="POST" action="{{ route('login') }}" class="space-y-5">
-                    @csrf
 
                     @if ($errors->any())
-                        <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
-                            <div class="flex items-start gap-3">
-                                <i class="fas fa-circle-exclamation mt-0.5 text-red-500"></i>
-                                <div>
-                                    <p class="font-bold">Unable to sign in</p>
-                                    <ul class="mt-1 list-disc space-y-1 pl-4">
+                        <div class="alert" role="alert">
+                            <i class="fas fa-circle-exclamation"></i>
+                            <div>
+                                <strong>Unable to sign in</strong>
+                                @if ($errors->count() === 1)
+                                    {{ $errors->first() }}
+                                @else
+                                    <ul>
                                         @foreach ($errors->all() as $error)
                                             <li>{{ $error }}</li>
                                         @endforeach
                                     </ul>
-                                </div>
+                                @endif
                             </div>
                         </div>
                     @endif
 
-                    <!-- Email/Username Field -->
-                    <div class="space-y-2">
-                        <label class="text-sm font-semibold text-slate-700">System ID / Email</label>
-                        <div class="relative group">
-                            <i class="fas fa-id-card absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors"></i>
-                            <input type="text" name="identity" value="{{ old('identity') }}" placeholder="Enter your unique ID or email" 
-                                class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all @error('identity') border-red-500 @enderror"
-                                required autofocus>
+                    @if (session('status'))
+                        <div class="alert" role="status" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">
+                            <i class="fas fa-circle-check" style="color:#059669;"></i>
+                            <div>{{ session('status') }}</div>
                         </div>
-                        @error('identity')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
+                    @endif
 
-                    <!-- Password Field -->
-                    <div class="space-y-2">
-                        <div class="flex justify-between items-center">
-                            <label class="text-sm font-semibold text-slate-700">Access Key</label>
-                            <a href="{{ route('password.request') }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 transition-colors">Forgot?</a>
+                    <form method="POST" action="{{ route('login') }}" id="loginForm" novalidate>
+                        @csrf
+
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="identity">Email or System ID</label>
+                            </div>
+                            <div class="input-wrap">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="identity" name="identity" value="{{ old('identity') }}"
+                                       class="input @error('identity') is-invalid @enderror"
+                                       placeholder="you@example.com or your ID"
+                                       autocomplete="username" autocapitalize="none" spellcheck="false"
+                                       required autofocus
+                                       @error('identity') aria-invalid="true" aria-describedby="identity-error" @enderror>
+                            </div>
+                            @error('identity')
+                                <p class="error-text" id="identity-error"><i class="fas fa-circle-exclamation"></i> {{ $message }}</p>
+                            @enderror
                         </div>
-                        <div class="relative group">
-                            <i class="fas fa-key absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-indigo-500 transition-colors"></i>
-                            <input type="password" name="password" id="password" placeholder="••••••••" 
-                                class="w-full pl-12 pr-12 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 outline-none transition-all @error('password') border-red-500 @enderror"
-                                required>
-                            <button type="button" id="togglePassword" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-indigo-500 transition-colors">
-                                <i class="fas fa-eye"></i>
-                            </button>
+
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="password">Password</label>
+                                <a class="link" href="{{ route('password.request') }}">Forgot password?</a>
+                            </div>
+                            <div class="input-wrap">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" id="password" name="password"
+                                       class="input has-toggle @error('password') is-invalid @enderror"
+                                       placeholder="Enter your password"
+                                       autocomplete="current-password" required
+                                       @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                                <button type="button" class="toggle-pass" id="togglePassword" aria-label="Show password" aria-pressed="false">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <p class="caps-hint" id="capsHint" aria-live="polite"><i class="fas fa-triangle-exclamation"></i> Caps Lock is on</p>
+                            @error('password')
+                                <p class="error-text" id="password-error"><i class="fas fa-circle-exclamation"></i> {{ $message }}</p>
+                            @enderror
                         </div>
-                        @error('password')
-                            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
 
-                    <!-- Remember Me -->
-                    <div class="flex items-center justify-between py-2">
-                        <label class="flex items-center gap-2 cursor-pointer">
-                            <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" {{ old('remember') ? 'checked' : '' }}>
-                            <span class="text-sm text-slate-600">Remember this device</span>
-                        </label>
-                    </div>
+                        <div class="row">
+                            <label class="check">
+                                <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                                Keep me signed in
+                            </label>
+                        </div>
 
-                    <!-- Submit Button with Gradient -->
-                    <button type="submit" class="w-full btn-gradient text-white font-bold py-3.5 rounded-xl shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2 mt-4" id="submitBtn">
-                        Authenticate <i class="fas fa-arrow-right-long text-xs opacity-70"></i>
-                    </button>
-                </form>
+                        <button type="submit" class="btn-submit" id="submitBtn">
+                            <span class="btn-label">Sign in</span> <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
 
-                <!-- Footer -->
-                <footer class="mt-10 text-center">
-                    <p class="text-xs font-medium text-slate-400 uppercase tracking-widest">
-                        <i class="fas fa-shield-alt mr-1"></i> Protected by Secure-Layer Encryption
+                    <p class="help">
+                        Don't have an account? Accounts are created by your institution's administrator.
+                        <br>Need help? <a href="mailto:support@neoedu.com">Contact support</a>
                     </p>
-                </footer>
+                </div>
             </div>
-        </div>
+
+            <div class="form-foot">
+                <span>© {{ now()->year }} NeoEdu · Final Year Project</span>
+                <nav>
+                    <a href="{{ route('privacy_policy') }}">Privacy</a>
+                    <a href="{{ route('terms_of_use') }}">Terms</a>
+                </nav>
+            </div>
+        </main>
     </div>
 
     <script>
-        (function() {
+        (function () {
             'use strict';
-            
-            // Password visibility toggle
-            const togglePassword = document.getElementById('togglePassword');
-            const passwordInput = document.getElementById('password');
-            
-            if (togglePassword && passwordInput) {
-                togglePassword.addEventListener('click', function() {
-                    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-                    passwordInput.setAttribute('type', type);
-                    this.querySelector('i').classList.toggle('fa-eye');
-                    this.querySelector('i').classList.toggle('fa-eye-slash');
+
+            // Show / hide password
+            var toggle = document.getElementById('togglePassword');
+            var pass = document.getElementById('password');
+            toggle.addEventListener('click', function () {
+                var show = pass.type === 'password';
+                pass.type = show ? 'text' : 'password';
+                toggle.setAttribute('aria-pressed', show);
+                toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                var icon = toggle.querySelector('i');
+                icon.classList.toggle('fa-eye', !show);
+                icon.classList.toggle('fa-eye-slash', show);
+                pass.focus();
+            });
+
+            // Caps Lock warning
+            var caps = document.getElementById('capsHint');
+            ['keydown', 'keyup'].forEach(function (evt) {
+                pass.addEventListener(evt, function (e) {
+                    if (e.getModifierState) caps.classList.toggle('show', e.getModifierState('CapsLock'));
                 });
-            }
-            
-            // Form loading state
-            const form = document.querySelector('form');
-            const submitBtn = document.getElementById('submitBtn');
-            
-            if (form && submitBtn) {
-                form.addEventListener('submit', function() {
-                    const originalText = submitBtn.innerHTML;
-                    submitBtn.innerHTML = '<span class="loading-spinner mr-2"></span> Authenticating...';
-                    submitBtn.disabled = true;
-                    submitBtn.dataset.originalText = originalText;
-                });
-            }
-            
-            console.log('NeoEdu Login Page Loaded');
+            });
+            pass.addEventListener('blur', function () { caps.classList.remove('show'); });
+
+            // Clear red state once the user starts typing again
+            document.querySelectorAll('.input.is-invalid').forEach(function (input) {
+                input.addEventListener('input', function () { input.classList.remove('is-invalid'); input.removeAttribute('aria-invalid'); });
+            });
+
+            // Loading state on submit (with simple required-field check)
+            var form = document.getElementById('loginForm');
+            var btn = document.getElementById('submitBtn');
+            var original = btn.innerHTML;
+            form.addEventListener('submit', function (e) {
+                var empty = Array.prototype.find.call(form.querySelectorAll('[required]'), function (el) { return !el.value.trim(); });
+                if (empty) {
+                    e.preventDefault();
+                    empty.classList.add('is-invalid');
+                    empty.focus();
+                    return;
+                }
+                btn.disabled = true;
+                btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Signing in…';
+            });
+
+            // Re-enable the button if the user comes back with the browser Back button
+            window.addEventListener('pageshow', function () { btn.disabled = false; btn.innerHTML = original; });
         })();
     </script>
 </body>
-
 </html>

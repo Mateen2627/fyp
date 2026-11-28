@@ -1,509 +1,238 @@
 @extends('layouts.master')
 @section('page_title', 'Student Dashboard')
+@section('page_subtitle', 'Your academic overview')
+@section('page_icon', 'fa-user-graduate')
 @section('content')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-    /* Modern Professional Styling */
-    :root {
-        --primary: #4f46e5;
-        --primary-dark: #4338ca;
-        --primary-light: #818cf8;
-        --success: #10b981;
-        --warning: #f59e0b;
-        --danger: #ef4444;
-        --info: #3b82f6;
-        --secondary: #64748b;
-        --dark: #1e293b;
-        --gray: #64748b;
-        --light: #f8fafc;
-        --border: #e2e8f0;
-    }
-    
-    /* Welcome Banner */
-    .welcome-banner {
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
-        border-radius: 20px;
-        padding: 28px 32px;
-        margin-bottom: 32px;
-        position: relative;
-        overflow: hidden;
-        color: white;
-    }
-    
-    .welcome-banner::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -20%;
-        width: 300px;
-        height: 300px;
-        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
-        border-radius: 50%;
-    }
-    
-    .welcome-banner::after {
-        content: '';
-        position: absolute;
-        bottom: -30%;
-        left: -10%;
-        width: 200px;
-        height: 200px;
-        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-        border-radius: 50%;
-    }
-    
-    .welcome-content {
-        display: flex;
-        align-items: center;
-        gap: 18px;
-        position: relative;
-        z-index: 1;
-    }
+    /* Scoped to .sd so these rules do not affect other pages */
+    .sd { color: #1e293b; font-size: 14px; }
 
-    .welcome-photo {
-        width: 82px;
-        height: 82px;
-        border-radius: 24px;
-        object-fit: cover;
-        border: 4px solid rgba(255, 255, 255, 0.45);
-        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.22);
-        background: rgba(255, 255, 255, 0.2);
-    }
+    /* Welcome banner */
+    .sd-banner { position: relative; overflow: hidden; border-radius: 18px; padding: 26px 30px; margin-bottom: 26px; color: #fff; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); box-shadow: 0 14px 30px -18px rgba(79, 70, 229, .6); }
+    .sd-banner::before, .sd-banner::after { content: ''; position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .14) 0%, transparent 70%); pointer-events: none; }
+    .sd-banner::before { width: 260px; height: 260px; top: -120px; right: -60px; }
+    .sd-banner::after { width: 180px; height: 180px; bottom: -90px; left: -40px; }
+    .sd-banner-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; }
+    .sd-photo { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 20px; object-fit: cover; border: 3px solid rgba(255, 255, 255, .45); box-shadow: 0 12px 26px rgba(15, 23, 42, .22); background: rgba(255, 255, 255, .2); }
+    .sd-banner-title { margin: 0 0 6px; font-size: 22px; font-weight: 700; line-height: 1.3; color: #fff; }
+    .sd-banner-title i { margin-right: 8px; }
+    .sd-banner-sub { margin: 0; font-size: 14px; opacity: .9; }
 
-    .welcome-title {
-        font-size: 24px;
-        font-weight: 700;
-        margin-bottom: 8px;
-        position: relative;
-        z-index: 1;
-    }
+    /* Icon tiles */
+    .sd-ico { width: 42px; height: 42px; flex: 0 0 42px; display: inline-flex; align-items: center; justify-content: center; border-radius: 13px; font-size: 17px; }
+    .sd-ico.is-indigo { background: #eef2ff; color: #4338ca; }
+    .sd-ico.is-violet { background: #f3e8ff; color: #7e22ce; }
+    .sd-ico.is-emerald { background: #ecfdf5; color: #047857; }
+    .sd-ico.is-amber { background: #fffbeb; color: #b45309; }
+    .sd-ico.is-orange { background: #fff7ed; color: #c2410c; }
+    .sd-ico.is-sky { background: #e0f2fe; color: #0369a1; }
+    .sd-ico.is-teal { background: #ccfbf1; color: #0f766e; }
+    .sd-ico.is-rose { background: #fff1f2; color: #be123c; }
+    .sd-ico.is-slate { background: #f1f5f9; color: #475569; }
 
-    .welcome-title i {
-        margin-right: 10px;
+    /* Stat cards */
+    .sd-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 30px; }
+    .sd-stat { display: flex; flex-direction: column; min-width: 0; padding: 18px 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .sd-stat:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(15, 23, 42, .25); border-color: #c7d2fe; }
+    .sd-stat-top { display: flex; align-items: center; gap: 12px; }
+    .sd-stat-label { font-size: 13px; font-weight: 600; color: #475569; }
+    .sd-stat-value { margin-top: 14px; font-size: 28px; font-weight: 800; line-height: 1.15; color: #0f172a; }
+    .sd-stat-sub { margin-top: auto; padding-top: 8px; font-size: 12px; color: #94a3b8; }
+    .sd-progress { height: 6px; margin-top: 12px; overflow: hidden; border-radius: 999px; background: #eef2f7; }
+    .sd-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6366f1, #8b5cf6); transition: width .6s ease; }
+
+    /* Quick actions */
+    .sd-section-title { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 18px; font-weight: 700; color: #0f172a; }
+    .sd-section-title i { color: #4f46e5; }
+    .sd-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    .sd-action { display: flex; align-items: center; gap: 14px; padding: 16px 18px; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; color: inherit; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .sd-action:hover, .sd-action:focus { color: inherit; text-decoration: none; transform: translateY(-2px); box-shadow: 0 12px 24px -16px rgba(15, 23, 42, .25); border-color: #c7d2fe; }
+    .sd-action-body { flex: 1; min-width: 0; }
+    .sd-action-title { display: block; font-size: 15px; font-weight: 600; color: #0f172a; }
+    .sd-action-desc { display: block; margin-top: 2px; font-size: 12.5px; color: #64748b; }
+    .sd-action-arrow { color: #cbd5e1; transition: transform .2s ease, color .2s ease; }
+    .sd-action:hover .sd-action-arrow { color: #4f46e5; transform: translateX(3px); }
+    .sd-action:last-child { grid-column: 1 / -1; }
+
+    /* Coloured line along the top of each stat card, matched to its icon colour */
+    .sd-stat { position: relative; overflow: hidden; }
+    .sd-stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--tone, #cbd5e1); }
+    .sd-stat.is-indigo { --tone: #6366f1; }
+    .sd-stat.is-violet { --tone: #8b5cf6; }
+    .sd-stat.is-emerald { --tone: #10b981; }
+    .sd-stat.is-amber { --tone: #f59e0b; }
+    .sd-stat.is-orange { --tone: #f97316; }
+    .sd-stat.is-rose { --tone: #f43f5e; }
+
+    /* Breakpoints */
+    @media (min-width: 576px) {
+        .sd-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    
-    .welcome-subtitle {
-        font-size: 14px;
-        opacity: 0.9;
-        position: relative;
-        z-index: 1;
+    @media (min-width: 992px) {
+        .sd-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .sd-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
     }
-    
-    /* Stats Grid */
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 20px;
-        margin-bottom: 32px;
+    @media (max-width: 575.98px) {
+        .sd-banner { padding: 20px; }
+        .sd-banner-inner { gap: 14px; }
+        .sd-photo { width: 60px; height: 60px; flex-basis: 60px; border-radius: 16px; }
+        .sd-banner-title { font-size: 18px; }
+        .sd-stat { padding: 14px 15px; }
+        .sd-stat-label { font-size: 12px; }
+        .sd-stat-value { font-size: 22px; }
+        .sd-ico { width: 36px; height: 36px; flex-basis: 36px; font-size: 15px; }
     }
-    
-    .stat-card {
-        background: white;
-        border-radius: 20px;
-        padding: 20px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        border: 1px solid var(--border);
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
-    }
-    
-    .stat-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 16px;
-    }
-    
-    .stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-    }
-    
-    .stat-icon.primary { background: #eef2ff; color: #4f46e5; }
-    .stat-icon.success { background: #ecfdf5; color: #10b981; }
-    .stat-icon.warning { background: #fffbeb; color: #f59e0b; }
-    .stat-icon.info { background: #e0f2fe; color: #0ea5e9; }
-    .stat-icon.purple { background: #f3e8ff; color: #9333ea; }
-    .stat-icon.orange { background: #fff7ed; color: #ea580c; }
-    
-    .stat-value {
-        font-size: 32px;
-        font-weight: 800;
-        color: var(--dark);
-        line-height: 1.2;
-    }
-    
-    .stat-label {
-        font-size: 13px;
-        color: var(--gray);
-        font-weight: 500;
-        margin-top: 4px;
-    }
-    
-    .stat-sub {
-        font-size: 11px;
-        color: #94a3b8;
-        margin-top: 4px;
-        display: block;
-    }
-    
-    /* Quick Actions Section */
-    .section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
-    }
-    
-    .section-title {
-        font-size: 18px;
-        font-weight: 700;
-        color: var(--dark);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    .section-title i {
-        color: var(--primary);
-        font-size: 20px;
-    }
-    
-    /* Quick Action Cards */
-    .actions-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 20px;
-    }
-    
-    .action-card {
-        background: white;
-        border-radius: 16px;
-        border: 1px solid var(--border);
-        transition: all 0.3s ease;
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding: 20px;
-    }
-    
-    .action-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
-        border-color: #c7d2fe;
-    }
-    
-    .action-icon {
-        width: 52px;
-        height: 52px;
-        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-    }
-    
-    .action-card:hover .action-icon {
-        transform: scale(1.05);
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-    }
-    
-    .action-card:hover .action-icon i {
-        color: white;
-    }
-    
-    .action-icon i {
-        font-size: 24px;
-        color: #4f46e5;
-        transition: all 0.3s ease;
-    }
-    
-    .action-content {
-        flex: 1;
-    }
-    
-    .action-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: var(--dark);
-        margin-bottom: 4px;
-    }
-    
-    .action-desc {
-        font-size: 12px;
-        color: var(--gray);
-    }
-    
-    .action-arrow {
-        color: #cbd5e1;
-        transition: all 0.3s ease;
-    }
-    
-    .action-card:hover .action-arrow {
-        color: #4f46e5;
-        transform: translateX(4px);
-    }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-        .welcome-banner {
-            padding: 20px 24px;
-        }
-        
-        .welcome-title {
-            font-size: 20px;
-        }
-        
-        .stats-grid {
-            gap: 12px;
-        }
-        
-        .stat-value {
-            font-size: 24px;
-        }
-        
-        .stat-icon {
-            width: 40px;
-            height: 40px;
-            font-size: 18px;
-        }
-        
-        .actions-grid {
-            gap: 12px;
-        }
-        
-        .action-card {
-            padding: 16px;
-        }
-        
-        .action-icon {
-            width: 44px;
-            height: 44px;
-        }
-        
-        .action-icon i {
-            font-size: 20px;
-        }
-        
-        .action-title {
-            font-size: 14px;
-        }
-    }
-    
-    @media (max-width: 480px) {
-        .stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-        
-        .actions-grid {
-            grid-template-columns: 1fr;
-        }
+    @media (prefers-reduced-motion: reduce) {
+        .sd-stat, .sd-action, .sd-action-arrow, .sd-progress span { transition: none; }
+        .sd-stat:hover, .sd-action:hover { transform: none; }
     }
 </style>
 
-<div class="student-dashboard">
-    <!-- Welcome Banner -->
-    <div class="welcome-banner">
-        <div class="welcome-content">
-            <img src="{{ Qs::getUserPhoto(Auth::user()) }}" class="welcome-photo" alt="{{ Auth::user()->name }}" onerror="this.src='{{ Qs::getDefaultUserImage() }}'">
+@php
+    $assignmentPct = $totalAssignments > 0 ? min(100, round($submittedAssignments / $totalAssignments * 100)) : 0;
+    $quizPct = $totalQuizzes > 0 ? min(100, round($attemptedQuizzes / $totalQuizzes * 100)) : 0;
+@endphp
+
+<div class="sd">
+
+    {{-- Welcome banner --}}
+    <div class="sd-banner">
+        <div class="sd-banner-inner">
+            <img src="{{ Qs::getUserPhoto(Auth::user()) }}" class="sd-photo" alt="{{ Auth::user()->name }}" onerror="this.src='{{ Qs::getDefaultUserImage() }}'">
             <div>
-                <div class="welcome-title">
-                    <i class="fas fa-user-graduate"></i> Welcome back, {{ Auth::user()->name }}!
-                </div>
-                <div class="welcome-subtitle">
-                    Track your assignments, quizzes, attendance and support requests in one place.
-                </div>
+                <h4 class="sd-banner-title"><i class="fas fa-user-graduate" aria-hidden="true"></i>Welcome back, {{ Auth::user()->name }}!</h4>
+                <p class="sd-banner-sub">Track your assignments, quizzes, attendance and support requests in one place.</p>
             </div>
         </div>
     </div>
 
-    <!-- Stats Cards -->
-    <div class="stats-grid">
-        <!-- Assignments Card -->
-        <div class="stat-card">
-            <div class="stat-header">
-                <div class="stat-icon primary">
-                    <i class="fas fa-tasks"></i>
-                </div>
+    {{-- Stats --}}
+    <div class="sd-stats">
+        <div class="sd-stat is-indigo">
+            <div class="sd-stat-top">
+                <span class="sd-ico is-indigo"><i class="fas fa-tasks" aria-hidden="true"></i></span>
+                <span class="sd-stat-label">Assignments</span>
             </div>
-            <div class="stat-value">{{ $submittedAssignments }}/{{ $totalAssignments }}</div>
-            <div class="stat-label">Assignments</div>
-            <small class="stat-sub">Submitted / Total</small>
+            <div class="sd-stat-value">{{ $submittedAssignments }}/{{ $totalAssignments }}</div>
+            <div class="sd-progress" role="progressbar" aria-label="Assignments submitted" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $assignmentPct }}"><span style="width: {{ $assignmentPct }}%"></span></div>
+            <div class="sd-stat-sub">Submitted / Total</div>
         </div>
-        
-        <!-- Pending Assignments Card -->
-        <div class="stat-card">
-            <div class="stat-header">
-                <div class="stat-icon warning">
-                    <i class="fas fa-clock"></i>
-                </div>
+
+        <div class="sd-stat is-amber">
+            <div class="sd-stat-top">
+                <span class="sd-ico is-amber"><i class="fas fa-clock" aria-hidden="true"></i></span>
+                <span class="sd-stat-label">Pending Assignments</span>
             </div>
-            <div class="stat-value">{{ $pendingAssignments }}</div>
-            <div class="stat-label">Pending Assignments</div>
-            <small class="stat-sub">Need submission</small>
+            <div class="sd-stat-value">{{ $pendingAssignments }}</div>
+            <div class="sd-stat-sub">Need submission</div>
         </div>
-        
-        <!-- Quizzes Card -->
-        <div class="stat-card">
-            <div class="stat-header">
-                <div class="stat-icon purple">
-                    <i class="fas fa-question-circle"></i>
-                </div>
+
+        <div class="sd-stat is-violet">
+            <div class="sd-stat-top">
+                <span class="sd-ico is-violet"><i class="fas fa-question-circle" aria-hidden="true"></i></span>
+                <span class="sd-stat-label">Quizzes</span>
             </div>
-            <div class="stat-value">{{ $attemptedQuizzes }}/{{ $totalQuizzes }}</div>
-            <div class="stat-label">Quizzes</div>
-            <small class="stat-sub">Attempted / Total</small>
+            <div class="sd-stat-value">{{ $attemptedQuizzes }}/{{ $totalQuizzes }}</div>
+            <div class="sd-progress" role="progressbar" aria-label="Quizzes attempted" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $quizPct }}"><span style="width: {{ $quizPct }}%"></span></div>
+            <div class="sd-stat-sub">Attempted / Total</div>
         </div>
-        
-        <!-- Pending Quizzes Card -->
-        <div class="stat-card">
-            <div class="stat-header">
-                <div class="stat-icon orange">
-                    <i class="fas fa-hourglass-half"></i>
-                </div>
+
+        <div class="sd-stat is-orange">
+            <div class="sd-stat-top">
+                <span class="sd-ico is-orange"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+                <span class="sd-stat-label">Pending Quizzes</span>
             </div>
-            <div class="stat-value">{{ $pendingQuizzes }}</div>
-            <div class="stat-label">Pending Quizzes</div>
-            <small class="stat-sub">Need attempt</small>
+            <div class="sd-stat-value">{{ $pendingQuizzes }}</div>
+            <div class="sd-stat-sub">Need attempt</div>
         </div>
-        
-        <!-- Attendance Card -->
-        <div class="stat-card">
-            <div class="stat-header">
-                <div class="stat-icon success">
-                    <i class="fas fa-calendar-check"></i>
-                </div>
+
+        <div class="sd-stat is-emerald">
+            <div class="sd-stat-top">
+                <span class="sd-ico is-emerald"><i class="fas fa-calendar-check" aria-hidden="true"></i></span>
+                <span class="sd-stat-label">Present Days</span>
             </div>
-            <div class="stat-value">{{ $attendancePresent }}</div>
-            <div class="stat-label">Present Days</div>
-            <small class="stat-sub">Attendance status: present</small>
+            <div class="sd-stat-value">{{ $attendancePresent }}</div>
+            <div class="sd-stat-sub">Attendance status: present</div>
         </div>
-        
-        <!-- Support Tickets Card -->
-        <div class="stat-card">
-            <div class="stat-header">
-                <div class="stat-icon info">
-                    <i class="fas fa-ticket-alt"></i>
-                </div>
+
+        <div class="sd-stat is-rose">
+            <div class="sd-stat-top">
+                <span class="sd-ico is-rose"><i class="fas fa-ticket-alt" aria-hidden="true"></i></span>
+                <span class="sd-stat-label">Support Tickets</span>
             </div>
-            <div class="stat-value">{{ $supportTickets }}</div>
-            <div class="stat-label">Support Tickets</div>
-            <small class="stat-sub">Total raised</small>
+            <div class="sd-stat-value">{{ $supportTickets }}</div>
+            <div class="sd-stat-sub">Total raised</div>
         </div>
     </div>
 
-    <!-- Quick Actions Section -->
-    <div class="section-header">
-        <h3 class="section-title">
-            <i class="fas fa-bolt"></i> Quick Actions
-        </h3>
-    </div>
+    {{-- Quick actions --}}
+    <h3 class="sd-section-title"><i class="fas fa-bolt" aria-hidden="true"></i> Quick Actions</h3>
 
-    <div class="actions-grid">
-        <a href="{{ route('student.courses.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-book-open"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Courses</div>
-                <div class="action-desc">View your enrolled courses</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
+    <div class="sd-actions">
+        <a href="{{ route('student.courses.index') }}" class="sd-action">
+            <span class="sd-ico is-sky"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+            <span class="sd-action-body">
+                <span class="sd-action-title">Courses</span>
+                <span class="sd-action-desc">View your enrolled courses</span>
+            </span>
+            <i class="fas fa-chevron-right sd-action-arrow" aria-hidden="true"></i>
         </a>
 
-        <a href="{{ route('student.assignments.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-tasks"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Assignments</div>
-                <div class="action-desc">Submit and track your assignments</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
+        <a href="{{ route('student.assignments.index') }}" class="sd-action">
+            <span class="sd-ico is-indigo"><i class="fas fa-tasks" aria-hidden="true"></i></span>
+            <span class="sd-action-body">
+                <span class="sd-action-title">Assignments</span>
+                <span class="sd-action-desc">Submit and track your assignments</span>
+            </span>
+            <i class="fas fa-chevron-right sd-action-arrow" aria-hidden="true"></i>
         </a>
 
-        <a href="{{ route('student.quizzes.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-question-circle"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Quizzes</div>
-                <div class="action-desc">Take and review your quizzes</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
+        <a href="{{ route('student.quizzes.index') }}" class="sd-action">
+            <span class="sd-ico is-violet"><i class="fas fa-question-circle" aria-hidden="true"></i></span>
+            <span class="sd-action-body">
+                <span class="sd-action-title">Quizzes</span>
+                <span class="sd-action-desc">Take and review your quizzes</span>
+            </span>
+            <i class="fas fa-chevron-right sd-action-arrow" aria-hidden="true"></i>
         </a>
 
-        <a href="{{ route('student.attendance.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-calendar-check"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Attendance</div>
-                <div class="action-desc">Mark facial attendance and view your records</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
+        <a href="{{ route('student.attendance.index') }}" class="sd-action">
+            <span class="sd-ico is-emerald"><i class="fas fa-calendar-check" aria-hidden="true"></i></span>
+            <span class="sd-action-body">
+                <span class="sd-action-title">Attendance</span>
+                <span class="sd-action-desc">Mark facial attendance and view your records</span>
+            </span>
+            <i class="fas fa-chevron-right sd-action-arrow" aria-hidden="true"></i>
         </a>
 
-        <a href="{{ route('student.reports.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-chart-line"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Reports</div>
-                <div class="action-desc">View academic performance reports</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
+        <a href="{{ route('student.reports.index') }}" class="sd-action">
+            <span class="sd-ico is-teal"><i class="fas fa-chart-line" aria-hidden="true"></i></span>
+            <span class="sd-action-body">
+                <span class="sd-action-title">Reports</span>
+                <span class="sd-action-desc">View academic performance reports</span>
+            </span>
+            <i class="fas fa-chevron-right sd-action-arrow" aria-hidden="true"></i>
         </a>
 
-        <a href="{{ route('student.extra-details.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-info-circle"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Extra Details</div>
-                <div class="action-desc">Update your personal information</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
+        <a href="{{ route('student.extra-details.index') }}" class="sd-action">
+            <span class="sd-ico is-slate"><i class="fas fa-info-circle" aria-hidden="true"></i></span>
+            <span class="sd-action-body">
+                <span class="sd-action-title">Extra Details</span>
+                <span class="sd-action-desc">Update your personal information</span>
+            </span>
+            <i class="fas fa-chevron-right sd-action-arrow" aria-hidden="true"></i>
         </a>
 
-        <a href="{{ route('student.help-support.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-life-ring"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Help & Support</div>
-                <div class="action-desc">Raise support tickets and get help</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
+        <a href="{{ route('student.help-support.index') }}" class="sd-action">
+            <span class="sd-ico is-rose"><i class="fas fa-life-ring" aria-hidden="true"></i></span>
+            <span class="sd-action-body">
+                <span class="sd-action-title">Help &amp; Support</span>
+                <span class="sd-action-desc">Raise support tickets and get help</span>
+            </span>
+            <i class="fas fa-chevron-right sd-action-arrow" aria-hidden="true"></i>
         </a>
     </div>
+
 </div>
-
 @endsection

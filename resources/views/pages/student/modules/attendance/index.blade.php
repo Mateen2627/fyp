@@ -1,57 +1,327 @@
 @extends('layouts.master')
 @section('page_title', 'My Attendance')
+@section('page_subtitle', "Mark today's attendance and review your records")
+@section('page_icon', 'fa-calendar-check')
 @section('content')
-<div class="card">
-    <div class="card-header"><h5 class="mb-0">Mark Attendance</h5></div>
-    <div class="card-body">
-        <p>Select your class and capture a live webcam photo while sharing your device location. Attendance is available within {{ round(config('services.attendance_geofence.radius_meters', 100)) }} meters of campus. Your device location must be accurate to {{ round(config('services.attendance_geofence.max_accuracy_meters', 100)) }} meters or better. Check-in opens 15 minutes before the lesson and closes when it ends.</p>
-        @if(!$referenceReady)
-            <div class="alert alert-warning">Your official reference photo is missing. Ask your department coordinator or an administrator to upload it before marking attendance. Changing your profile picture does not change your official photo.</div>
-        @endif
-        <div id="camera-message" class="alert alert-info" role="status" aria-live="polite">Select a lesson, enable your camera, and allow precise location when you capture your face.</div>
-        <div id="camera-frame" style="position:relative;width:100%;max-width:480px;line-height:0">
-            <video id="attendance-camera" autoplay playsinline muted aria-label="Live webcam preview" style="width:100%;border-radius:8px" hidden></video>
-            <canvas id="attendance-canvas" aria-label="Captured attendance photo" style="width:100%;border-radius:8px" hidden></canvas>
-            <canvas id="face-box-overlay" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" hidden></canvas>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    /* Scoped to .sa so these rules do not affect other pages */
+    .sa { color: #1e293b; font-size: 14px; }
+    .sa [hidden] { display: none !important; }
+    .sa label { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .sa .form-group { margin-bottom: 16px; }
+    .sa .form-control { min-height: 42px; height: auto; padding: 9px 12px; font-size: 14px; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: none; transition: border-color .15s ease, box-shadow .15s ease; }
+    .sa .form-control:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, .18); }
+
+    /* Cards */
+    .sa .sa-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); margin-bottom: 20px; overflow: hidden; }
+    .sa .sa-card-head { display: flex; align-items: center; gap: 12px; padding: 18px 22px; border-bottom: 1px solid #eef2f7; }
+    .sa .sa-card-head h5 { margin: 0; font-size: 15px; font-weight: 700; color: #0f172a; }
+    .sa .sa-card-head p { margin: 2px 0 0; font-size: 12.5px; color: #64748b; }
+    .sa .sa-card-body { padding: 20px 22px; }
+    .sa .sa-card-foot { padding: 14px 22px; border-top: 1px solid #eef2f7; background: #fafbfc; }
+    .sa .sa-ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+    .sa .sa-ico.is-indigo { background: #eef2ff; color: #4338ca; }
+    .sa .sa-ico.is-violet { background: #f3e8ff; color: #7e22ce; }
+    .sa .sa-ico.is-emerald { background: #ecfdf5; color: #047857; }
+    .sa .sa-ico.is-sky { background: #e0f2fe; color: #0369a1; }
+
+    /* Alerts and notes */
+    .sa .sa-alert { display: flex; gap: 12px; align-items: flex-start; border-radius: 12px; }
+    .sa .sa-alert i { margin-top: 3px; }
+    .sa .sa-note { margin: 14px 0 0; font-size: 13px; color: #64748b; }
+    .sa .sa-note i { color: #94a3b8; margin-right: 6px; }
+
+    /* Camera */
+    .sa .sa-frame { position: relative; width: 100%; max-width: 480px; min-height: 260px; margin: 0 auto 18px; overflow: hidden; border-radius: 14px; background: #0f172a; line-height: 0; }
+    .sa .sa-placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px; line-height: 1.4; color: #94a3b8; }
+    .sa .sa-placeholder i { font-size: 30px; color: #64748b; }
+    .sa #attendance-camera, .sa #attendance-canvas { position: relative; display: block; width: 100%; height: auto; }
+    .sa #face-box-overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .sa .sa-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+    .sa .sa-actions .btn { border-radius: 10px; font-weight: 600; padding: 9px 16px; }
+
+    /* Rules */
+    .sa .sa-rules { list-style: none; margin: 0; padding: 0; }
+    .sa .sa-rules li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid #f1f5f9; color: #334155; line-height: 1.5; }
+    .sa .sa-rules li:first-child { border-top: 0; padding-top: 0; }
+    .sa .sa-rules i { flex: 0 0 18px; margin-top: 4px; color: #4f46e5; text-align: center; }
+
+    /* Check-ins */
+    .sa .sa-checkin { padding: 12px 0; border-top: 1px solid #f1f5f9; }
+    .sa .sa-checkin:first-child { border-top: 0; padding-top: 0; }
+    .sa .sa-checkin-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sa .sa-checkin-subject { font-weight: 600; color: #0f172a; }
+    .sa .sa-checkin-msg { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: #64748b; }
+
+    /* Status pills */
+    .sa .sa-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .sa .sa-pill.is-ok { background: #ecfdf5; color: #047857; }
+    .sa .sa-pill.is-warn { background: #fffbeb; color: #b45309; }
+    .sa .sa-pill.is-muted { background: #f1f5f9; color: #475569; }
+
+    /* Summary tiles */
+    .sa .sa-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .sa .sa-tile { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
+    .sa .sa-tile-value { font-size: 24px; font-weight: 800; line-height: 1.1; color: #0f172a; }
+    .sa .sa-tile-label { margin-top: 4px; font-size: 12px; color: #64748b; }
+
+    /* Table */
+    .sa .sa-table th { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; background: #f8fafc; border-top: 0; border-bottom: 1px solid #e2e8f0; padding: 12px 16px; white-space: nowrap; }
+    .sa .sa-table td { padding: 14px 16px; vertical-align: middle; border-top: 1px solid #f1f5f9; color: #334155; }
+    .sa .sa-table tbody tr:hover { background: #fafbff; }
+    .sa .sa-empty { padding: 28px 16px; text-align: center; color: #64748b; }
+
+    /* Tabs: one section at a time */
+    .sa .sa-tabs { display: inline-flex; flex-wrap: wrap; gap: 6px; padding: 6px; margin-bottom: 20px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); }
+    .sa .sa-tab { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 0; border-radius: 10px; background: transparent; color: #64748b; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+    .sa .sa-tab:hover { color: #1e293b; background: #f8fafc; }
+    .sa .sa-tab:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
+    .sa .sa-tab[aria-selected="true"] { background: #4f46e5; color: #fff; }
+    .sa .sa-tab-count { min-width: 22px; padding: 1px 7px; border-radius: 999px; font-size: 12px; text-align: center; background: #eef2ff; color: #4338ca; }
+    .sa .sa-tab[aria-selected="true"] .sa-tab-count { background: rgba(255, 255, 255, .22); color: #fff; }
+
+    /* Indigo buttons to match the rest of the page */
+    .sa .btn-primary { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .sa .btn-primary:hover, .sa .btn-primary:focus { background: #4338ca; border-color: #4338ca; color: #fff; }
+    .sa .btn-primary:disabled, .sa .btn-primary.disabled { background: #a5b4fc; border-color: #a5b4fc; color: #fff; opacity: 1; }
+    .sa .sa-filter-actions { display: flex; gap: 8px; }
+    .sa .sa-filter .btn { min-height: 42px; padding: 9px 22px; border-radius: 10px; font-weight: 600; }
+
+    @media (max-width: 575.98px) {
+        .sa .sa-tabs { display: flex; }
+        .sa .sa-tab { flex: 1 1 0; justify-content: center; padding: 10px 12px; }
+        .sa .sa-card-head { padding: 16px; }
+        .sa .sa-card-body { padding: 16px; }
+        .sa .sa-card-foot { padding: 12px 16px; }
+    }
+</style>
+
+<div class="sa">
+
+    @if(!$referenceReady)
+        <div class="alert alert-warning sa-alert" role="alert">
+            <i class="fas fa-triangle-exclamation" aria-hidden="true"></i>
+            <div>Your official reference photo is missing. Ask your department coordinator or an administrator to upload it before marking attendance. Changing your profile picture does not change your official photo.</div>
         </div>
-        <form id="check-in-form" method="post" enctype="multipart/form-data" action="{{ route('attendance.mark-face') }}" data-reference-ready="{{ $referenceReady ? '1' : '0' }}">
-            @csrf
-            <div class="form-group">
-                <label for="lesson">Today's lesson</label>
-                <select id="lesson" class="form-control" name="time_table_id" required>
-                    <option value="">Select a lesson</option>
-                    @foreach($lessons as $lesson)
-                        <option value="{{ $lesson->id }}" {{ $markedLessonIds->contains($lesson->id) ? 'disabled' : '' }}>{{ optional($lesson->subject)->name }} - {{ optional($lesson->time_slot)->full }}{{ $markedLessonIds->contains($lesson->id) ? ' (Attendance marked)' : '' }}</option>
-                    @endforeach
-                </select>
+    @endif
+
+    @php($openRecords = request()->hasAny(['from', 'to', 'course_id', 'page']))
+
+    <div class="sa-tabs" role="tablist" aria-label="Attendance sections">
+        <button type="button" class="sa-tab" role="tab" id="sa-tab-mark" aria-controls="sa-panel-mark" aria-selected="{{ $openRecords ? 'false' : 'true' }}">
+            <i class="fas fa-camera" aria-hidden="true"></i> Mark Attendance
+        </button>
+        <button type="button" class="sa-tab" role="tab" id="sa-tab-records" aria-controls="sa-panel-records" aria-selected="{{ $openRecords ? 'true' : 'false' }}">
+            <i class="fas fa-clock-rotate-left" aria-hidden="true"></i> My Records <span class="sa-tab-count">{{ $total }}</span>
+        </button>
+    </div>
+
+    <div id="sa-panel-mark" role="tabpanel" aria-labelledby="sa-tab-mark" {{ $openRecords ? 'hidden' : '' }}>
+    <div class="row">
+
+        {{-- Camera and check-in --}}
+        <div class="col-lg-7">
+            <div class="sa-card">
+                <div class="sa-card-head">
+                    <span class="sa-ico is-indigo"><i class="fas fa-camera" aria-hidden="true"></i></span>
+                    <div>
+                        <h5>Mark Attendance</h5>
+                        <p>Select your class and capture a live webcam photo while sharing your device location.</p>
+                    </div>
+                </div>
+
+                <div class="sa-card-body">
+                    <div id="camera-message" class="alert alert-info" role="status" aria-live="polite">Select a lesson, enable your camera, and allow precise location when you capture your face.</div>
+
+                    <div id="camera-frame" class="sa-frame">
+                        <div class="sa-placeholder" aria-hidden="true">
+                            <i class="fas fa-video-slash"></i>
+                            <span>Camera is off</span>
+                        </div>
+                        <video id="attendance-camera" autoplay playsinline muted aria-label="Live webcam preview" hidden></video>
+                        <canvas id="attendance-canvas" aria-label="Captured attendance photo" hidden></canvas>
+                        <canvas id="face-box-overlay" aria-hidden="true" hidden></canvas>
+                    </div>
+
+                    <form id="check-in-form" method="post" enctype="multipart/form-data" action="{{ route('attendance.mark-face') }}" data-reference-ready="{{ $referenceReady ? '1' : '0' }}">
+                        @csrf
+                        <div class="form-group">
+                            <label for="lesson">Today's lesson</label>
+                            <select id="lesson" class="form-control" name="time_table_id" required>
+                                <option value="">Select a lesson</option>
+                                @foreach($lessons as $lesson)
+                                    <option value="{{ $lesson->id }}" {{ $markedLessonIds->contains($lesson->id) ? 'disabled' : '' }}>{{ optional($lesson->subject)->name }} - {{ optional($lesson->time_slot)->full }}{{ $markedLessonIds->contains($lesson->id) ? ' (Attendance marked)' : '' }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="sa-actions">
+                            <button type="button" class="btn btn-light" id="enable-camera" {{ !$referenceReady || $lessons->isEmpty() ? 'disabled' : '' }}><i class="fas fa-video" aria-hidden="true"></i> Enable Camera</button>
+                            <button type="button" class="btn btn-primary" id="capture-attendance" disabled>Capture and Mark Attendance</button>
+                            <button type="button" class="btn btn-link" id="stop-camera" hidden>Stop Camera</button>
+                        </div>
+                    </form>
+
+                    @if($lessons->isEmpty())
+                        <p class="sa-note"><i class="fas fa-circle-info" aria-hidden="true"></i>No lessons are scheduled for your section today. Your coordinator manages the timetable.</p>
+                    @endif
+                </div>
             </div>
-            <button type="button" class="btn btn-light" id="enable-camera" {{ !$referenceReady || $lessons->isEmpty() ? 'disabled' : '' }}>Enable Camera</button>
-            <button type="button" class="btn btn-primary" id="capture-attendance" disabled>Capture and Mark Attendance</button>
-            <button type="button" class="btn btn-link" id="stop-camera" hidden>Stop Camera</button>
-        </form>
-        @if($lessons->isEmpty())<p class="text-muted mt-3">No lessons are scheduled for your section today. Your coordinator manages the timetable.</p>@endif
-        @if($checkIns->isNotEmpty())
-            <h6 class="mt-3">Today's Check-ins</h6>
-            <ul>@foreach($checkIns as $entry)<li>{{ optional(optional($entry->lesson)->subject)->name }}: {{ ucfirst($entry->status) }}. {{ $entry->status === 'pending' ? 'Please capture again to complete face verification.' : $entry->message }}</li>@endforeach</ul>
-        @endif
+        </div>
+
+        {{-- Rules and today's check-ins --}}
+        <div class="col-lg-5">
+            <div class="sa-card">
+                <div class="sa-card-head">
+                    <span class="sa-ico is-sky"><i class="fas fa-location-dot" aria-hidden="true"></i></span>
+                    <div>
+                        <h5>Check-in rules</h5>
+                    </div>
+                </div>
+                <div class="sa-card-body">
+                    <ul class="sa-rules">
+                        <li>
+                            <i class="fas fa-location-crosshairs" aria-hidden="true"></i>
+                            <span>Attendance is available within {{ round(config('services.attendance_geofence.radius_meters', 100)) }} meters of campus.</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-bullseye" aria-hidden="true"></i>
+                            <span>Your device location must be accurate to {{ round(config('services.attendance_geofence.max_accuracy_meters', 100)) }} meters or better.</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                            <span>Check-in opens 15 minutes before the lesson and closes when it ends.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            @if($checkIns->isNotEmpty())
+                <div class="sa-card">
+                    <div class="sa-card-head">
+                        <span class="sa-ico is-emerald"><i class="fas fa-user-check" aria-hidden="true"></i></span>
+                        <div>
+                            <h5>Today's Check-ins</h5>
+                        </div>
+                    </div>
+                    <div class="sa-card-body">
+                        @foreach($checkIns as $entry)
+                            <div class="sa-checkin">
+                                <div class="sa-checkin-top">
+                                    <span class="sa-checkin-subject">{{ optional(optional($entry->lesson)->subject)->name }}</span>
+                                    <span class="sa-pill {{ $entry->status === 'pending' ? 'is-warn' : 'is-muted' }}">{{ ucfirst($entry->status) }}</span>
+                                </div>
+                                <p class="sa-checkin-msg">{{ $entry->status === 'pending' ? 'Please capture again to complete face verification.' : $entry->message }}</p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
+
     </div>
-</div>
-<div class="card">
-    <div class="card-header"><h5>My Recorded Attendance</h5></div>
-    <div class="card-body">
-        <p>{{ $present }} present / {{ $total }} recorded entries.</p>
-        <form method="get" class="form-row align-items-end">
-            <div class="col-md-4 form-group"><label for="attendance-from">From</label><input id="attendance-from" name="from" type="date" class="form-control" value="{{ request('from') }}"></div>
-            <div class="col-md-4 form-group"><label for="attendance-to">To</label><input id="attendance-to" name="to" type="date" class="form-control" value="{{ request('to') }}"></div>
-            <div class="col-md-4 form-group"><button class="btn btn-primary">Filter</button></div>
-        </form>
     </div>
-    <div class="table-responsive"><table class="table"><thead><tr><th>Date</th><th>Subject</th><th>Status</th></tr></thead><tbody>
-        @forelse($records as $row)<tr><td>{{ $row->attendance_date->format('Y-m-d') }}</td><td>{{ optional($row->course)->title ?: 'Legacy daily attendance' }}</td><td>{{ ucfirst($row->status) }}</td></tr>
-        @empty<tr><td colspan="3">No recorded attendance.</td></tr>@endforelse
-    </tbody></table></div>
-    <div class="card-footer">{{ $records->links() }}</div>
+
+    {{-- Recorded attendance --}}
+    <div id="sa-panel-records" role="tabpanel" aria-labelledby="sa-tab-records" {{ $openRecords ? '' : 'hidden' }}>
+    <div class="sa-card">
+        <div class="sa-card-head">
+            <span class="sa-ico is-violet"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i></span>
+            <div>
+                <h5>My Recorded Attendance</h5>
+            </div>
+        </div>
+
+        <div class="sa-card-body">
+            <div class="sa-summary">
+                <div class="sa-tile">
+                    <span class="sa-tile-value">{{ $present }}</span>
+                    <span class="sa-tile-label">Present</span>
+                </div>
+                <div class="sa-tile">
+                    <span class="sa-tile-value">{{ $total }}</span>
+                    <span class="sa-tile-label">Recorded entries</span>
+                </div>
+            </div>
+
+            <form method="get" class="form-row align-items-end sa-filter">
+                <div class="col-md-6 col-lg-3 form-group"><label for="attendance-from">From</label><input id="attendance-from" name="from" type="date" class="form-control" value="{{ request('from') }}"></div>
+                <div class="col-md-6 col-lg-3 form-group"><label for="attendance-to">To</label><input id="attendance-to" name="to" type="date" class="form-control" value="{{ request('to') }}"></div>
+                <div class="col-md-6 col-lg-3 form-group">
+                    <label for="attendance-subject">Subject</label>
+                    <select id="attendance-subject" name="course_id" class="form-control">
+                        <option value="">All subjects</option>
+                        @foreach($subjects ?? collect() as $subject)
+                            <option value="{{ $subject->id }}" {{ (string) request('course_id') === (string) $subject->id ? 'selected' : '' }}>{{ $subject->title }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-3 form-group sa-filter-actions">
+                    <button class="btn btn-primary"><i class="fas fa-filter" aria-hidden="true"></i> Filter</button>
+                    @if(request()->hasAny(['from', 'to', 'course_id']))
+                        <a href="{{ url()->current() }}" class="btn btn-light">Clear</a>
+                    @endif
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table sa-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Subject</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($records as $row)
+                        <tr>
+                            <td>{{ $row->attendance_date->format('Y-m-d') }}</td>
+                            <td>{{ optional($row->course)->title ?: 'Legacy daily attendance' }}</td>
+                            <td><span class="sa-pill {{ strtolower($row->status) === 'present' ? 'is-ok' : 'is-muted' }}">{{ ucfirst($row->status) }}</span></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3"><div class="sa-empty">No recorded attendance.</div></td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="sa-card-foot">{{ $records->links() }}</div>
+    </div>
+    </div>
+
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const tabs = document.querySelectorAll('.sa-tab');
+    function openTab(tab) {
+        tabs.forEach(function (t) {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', selected ? 'true' : 'false');
+            document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+        });
+        // Turn the camera off when leaving the Mark Attendance tab
+        const stopCamera = document.getElementById('stop-camera');
+        if (tab.id !== 'sa-tab-mark' && stopCamera && !stopCamera.hidden && !stopCamera.disabled) stopCamera.click();
+    }
+    tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () { openTab(tab); });
+        tab.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const list = Array.from(tabs);
+            const next = list[(list.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : list.length - 1)) % list.length];
+            next.focus();
+            openTab(next);
+        });
+    });
+});
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('check-in-form');

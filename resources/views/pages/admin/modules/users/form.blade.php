@@ -1,33 +1,214 @@
 @php($student = $record ? $record->student_record : null)
-<div class="form-row">
-<div class="col-md-6 form-group"><label for="user-name">Name</label><input id="user-name" name="name" class="form-control" required maxlength="200" value="{{ old('name', optional($record)->name) }}"></div>
-<div class="col-md-6 form-group"><label for="user-login">Username</label><input id="user-login" name="username" class="form-control" required maxlength="100" value="{{ old('username', optional($record)->username) }}"></div>
-<div class="col-md-6 form-group"><label>Email (optional)</label><input type="email" name="email" class="form-control" maxlength="100" value="{{ old('email', optional($record)->email) }}"></div>
-<div class="col-md-6 form-group"><label for="user-type">Account type</label><select id="user-type" name="user_type" class="form-control" required>
-@foreach(Auth::user()->user_type === 'super_admin' ? ['student','teacher','admin','super_admin','accountant','librarian','parent'] : ['student','teacher','admin','accountant','librarian','parent'] as $type)
-<option value="{{ $type }}" {{ old('user_type', optional($record)->user_type ?: 'student') === $type ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $type)) }}</option>@endforeach
-</select><small>HOD and coordinator responsibilities are additional department roles; these staff keep teacher accounts.</small></div>
-<div class="col-md-6 form-group"><label>Password</label><input name="password" type="password" class="form-control" minlength="2" autocomplete="new-password"><small>{{ $record ? 'Leave empty to retain the current password.' : 'Leave empty to use the demo password cj.' }}</small></div>
-<div class="col-md-6 form-group"><label>Confirm password</label><input name="password_confirmation" type="password" class="form-control" autocomplete="new-password"></div>
+<style>
+    /* Scoped to .uf so these rules do not affect other pages */
+    .uf { color: #1e293b; font-size: 14px; }
+    .uf [hidden] { display: none !important; }
+
+    .uf .uf-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); padding: 20px 22px 6px; margin: 0 0 20px; min-width: 0; }
+    .uf .uf-card-head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid #eef2f7; }
+    .uf .uf-card-head h6 { margin: 0; font-size: 15px; font-weight: 700; color: #0f172a; }
+    .uf .uf-card-head p { margin: 2px 0 0; font-size: 12.5px; color: #64748b; }
+
+    .uf .uf-ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+    .uf .uf-ico.is-indigo { background: #eef2ff; color: #4338ca; }
+    .uf .uf-ico.is-sky { background: #e0f2fe; color: #0369a1; }
+    .uf .uf-ico.is-emerald { background: #d1fae5; color: #047857; }
+    .uf .uf-ico.is-violet { background: #ede9fe; color: #6d28d9; }
+
+    .uf label { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .uf .form-group { margin-bottom: 16px; }
+    .uf .form-control { min-height: 42px; height: auto; padding: 9px 12px; font-size: 14px; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: none; transition: border-color .15s ease, box-shadow .15s ease; }
+    .uf .form-control::placeholder { color: #94a3b8; }
+    .uf .form-control:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, .18); }
+    .uf select.form-control[multiple] { padding: 6px; }
+    .uf select.form-control[multiple] option { padding: 6px 8px; border-radius: 6px; }
+    .uf .uf-help { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; color: #64748b; }
+
+    .uf .uf-photo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px 20px; padding: 16px; margin-bottom: 18px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafbff; }
+    .uf .uf-photo-main { flex: 1 1 320px; min-width: 0; }
+    .uf .form-control-file { display: block; width: 100%; padding: 10px 12px; font-size: 13px; color: #334155; background: #fff; border: 1px dashed #a5b4fc; border-radius: 10px; }
+    .uf .uf-photo-status { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 13px; }
+    .uf .uf-photo-status a { font-weight: 600; color: #4338ca; }
+    .uf .uf-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .uf .uf-pill.is-ok { background: #ecfdf5; color: #047857; }
+    .uf .uf-pill.is-warn { background: #fffbeb; color: #b45309; }
+</style>
+
+<div class="uf">
+
+    {{-- Account details --}}
+    <div class="uf-card">
+        <div class="uf-card-head">
+            <span class="uf-ico is-indigo"><i class="fas fa-id-card" aria-hidden="true"></i></span>
+            <div>
+                <h6>Account details</h6>
+                <p>Name, sign-in username and account type.</p>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="col-md-6 form-group">
+                <label for="user-name">Name</label>
+                <input id="user-name" name="name" class="form-control" required maxlength="200" value="{{ old('name', optional($record)->name) }}">
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="user-login">Username</label>
+                <input id="user-login" name="username" class="form-control" required maxlength="100" value="{{ old('username', optional($record)->username) }}">
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="user-email">Email (optional)</label>
+                <input id="user-email" type="email" name="email" class="form-control" maxlength="100" value="{{ old('email', optional($record)->email) }}">
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="user-type">Account type</label>
+                <select id="user-type" name="user_type" class="form-control" required>
+                    @foreach(Auth::user()->user_type === 'super_admin' ? ['student','teacher','admin','super_admin','accountant','librarian','parent'] : ['student','teacher','admin','accountant','librarian','parent'] as $type)
+                        <option value="{{ $type }}" {{ old('user_type', optional($record)->user_type ?: 'student') === $type ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $type)) }}</option>
+                    @endforeach
+                </select>
+                <small class="uf-help">HOD and coordinator responsibilities are additional department roles; these staff keep teacher accounts.</small>
+            </div>
+        </div>
+    </div>
+
+    {{-- Password --}}
+    <div class="uf-card">
+        <div class="uf-card-head">
+            <span class="uf-ico is-violet"><i class="fas fa-lock" aria-hidden="true"></i></span>
+            <div>
+                <h6>Password</h6>
+                <p>Used to sign in.</p>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="col-md-6 form-group">
+                <label for="user-password">Password</label>
+                <input id="user-password" name="password" type="password" class="form-control" minlength="2" autocomplete="new-password">
+                <small class="uf-help">{{ $record ? 'Leave empty to retain the current password.' : 'Leave empty to use the demo password cj.' }}</small>
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="user-password-confirm">Confirm password</label>
+                <input id="user-password-confirm" name="password_confirmation" type="password" class="form-control" autocomplete="new-password">
+            </div>
+        </div>
+    </div>
+
+    {{-- Student placement (shown only for student accounts) --}}
+    <fieldset id="student-fields" class="uf-card" aria-label="Student placement">
+        <div class="uf-card-head">
+            <span class="uf-ico is-sky"><i class="fas fa-user-graduate" aria-hidden="true"></i></span>
+            <div>
+                <h6>Student placement</h6>
+                <p>Class, section and admission details.</p>
+            </div>
+        </div>
+
+        <div class="uf-photo">
+            <div class="uf-photo-main">
+                <label for="reference-photo">Official Reference Photo for Facial Attendance</label>
+                <input id="reference-photo" name="reference_photo" type="file" accept="image/jpeg,image/png" class="form-control-file">
+                <small class="uf-help">Upload a clear, front-facing JPEG or PNG, up to 5 MB and 4096 by 4096 pixels. Only administrators can change this photo. Leave empty to keep the current reference.</small>
+            </div>
+            <div class="uf-photo-status">
+                @if($record && $record->reference_photo_path)
+                    <span class="uf-pill is-ok"><i class="fas fa-circle-check" aria-hidden="true"></i> Photo on file</span>
+                    <a href="{{ route('admin.users.reference_photo', $record) }}" target="_blank" rel="noopener">View current official photo</a>
+                @else
+                    <span class="uf-pill is-warn"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> No official photo yet</span>
+                @endif
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="col-md-6 form-group">
+                <label for="student-class">Semester</label>
+                <select id="student-class" name="my_class_id" class="form-control" data-required>
+                    <option value="">Select semester</option>
+                    @foreach($classes as $class)
+                        <option value="{{ $class->id }}" {{ old('my_class_id', optional($student)->my_class_id) == $class->id ? 'selected' : '' }}>{{ $class->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="student-section">Section</label>
+                <select id="student-section" name="section_id" class="form-control" data-required>
+                    <option value="">Select section</option>
+                    @foreach($classes as $class)
+                        @foreach($class->section->where('active', 1) as $section)
+                            <option data-class="{{ $class->id }}" value="{{ $section->id }}" {{ old('section_id', optional($student)->section_id) == $section->id ? 'selected' : '' }}>{{ $section->name }}</option>
+                        @endforeach
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4 form-group">
+                <label for="student-adm">Admission number</label>
+                <input id="student-adm" name="adm_no" class="form-control" maxlength="30" data-required value="{{ old('adm_no', optional($student)->adm_no) }}">
+            </div>
+            <div class="col-md-4 form-group">
+                <label for="student-session">Session</label>
+                <input id="student-session" name="session" class="form-control" placeholder="2023-2027" data-required value="{{ old('session', optional($student)->session ?: Qs::getCurrentSession()) }}">
+            </div>
+            <div class="col-md-4 form-group">
+                <label for="student-year">Year admitted</label>
+                <input id="student-year" name="year_admitted" type="number" min="2000" max="{{ date('Y') }}" class="form-control" data-required value="{{ old('year_admitted', optional($student)->year_admitted ?: 2023) }}">
+            </div>
+        </div>
+    </fieldset>
+
+    {{-- Teacher departments (shown only for teacher accounts) --}}
+    <fieldset id="teacher-fields" class="uf-card" aria-label="Teacher departments">
+        <div class="uf-card-head">
+            <span class="uf-ico is-emerald"><i class="fas fa-chalkboard-user" aria-hidden="true"></i></span>
+            <div>
+                <h6>Teacher departments</h6>
+                <p>Departments this teacher belongs to.</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="teacher-departments">Departments</label>
+            <select id="teacher-departments" name="department_ids[]" multiple class="form-control" size="7" data-required>
+                @foreach($departments as $department)
+                    <option value="{{ $department->id }}" {{ in_array($department->id, old('department_ids', $record ? $record->departmentRoles->pluck('department_id')->all() : [])) ? 'selected' : '' }}>{{ $department->name }}</option>
+                @endforeach
+            </select>
+            <small class="uf-help">Hold Ctrl (Windows) or Command (Mac) to choose multiple departments. Their HODs can assign this teacher to subjects.</small>
+        </div>
+    </fieldset>
+
 </div>
-<fieldset id="student-fields"><legend class="h6">Student Placement</legend>
-<div class="form-group">
-    <label for="reference-photo">Official Reference Photo for Facial Attendance</label>
-    <input id="reference-photo" name="reference_photo" type="file" accept="image/jpeg,image/png" class="form-control-file">
-    <small class="form-text text-muted">Upload a clear, front-facing JPEG or PNG, up to 5 MB and 4096 by 4096 pixels. Only administrators can change this photo. Leave empty to keep the current reference.</small>
-    @if($record && $record->reference_photo_path)
-        <a href="{{ route('admin.users.reference_photo', $record) }}" target="_blank" rel="noopener">View Current Official Photo</a>
-    @else
-        <span class="text-warning d-block">No official reference photo uploaded yet.</span>
-    @endif
-</div>
-<div class="form-row"><div class="col-md-6 form-group"><label for="student-class">Semester</label><select id="student-class" name="my_class_id" class="form-control" data-required><option value="">Select semester</option>@foreach($classes as $class)<option value="{{ $class->id }}" {{ old('my_class_id', optional($student)->my_class_id) == $class->id ? 'selected' : '' }}>{{ $class->name }}</option>@endforeach</select></div>
-<div class="col-md-6 form-group"><label for="student-section">Section</label><select id="student-section" name="section_id" class="form-control" data-required><option value="">Select section</option>@foreach($classes as $class) @foreach($class->section->where('active', 1) as $section)<option data-class="{{ $class->id }}" value="{{ $section->id }}" {{ old('section_id', optional($student)->section_id) == $section->id ? 'selected' : '' }}>{{ $section->name }}</option>@endforeach @endforeach</select></div>
-<div class="col-md-4 form-group"><label>Admission number</label><input name="adm_no" class="form-control" maxlength="30" data-required value="{{ old('adm_no', optional($student)->adm_no) }}"></div>
-<div class="col-md-4 form-group"><label>Session</label><input name="session" class="form-control" placeholder="2023-2027" data-required value="{{ old('session', optional($student)->session ?: Qs::getCurrentSession()) }}"></div>
-<div class="col-md-4 form-group"><label>Year admitted</label><input name="year_admitted" type="number" min="2000" max="{{ date('Y') }}" class="form-control" data-required value="{{ old('year_admitted', optional($student)->year_admitted ?: 2023) }}"></div></div>
-</fieldset>
-<fieldset id="teacher-fields"><legend class="h6">Teacher Departments</legend><div class="form-group"><label>Departments</label><select name="department_ids[]" multiple class="form-control" size="7" data-required>
-@foreach($departments as $department)<option value="{{ $department->id }}" {{ in_array($department->id, old('department_ids', $record ? $record->departmentRoles->pluck('department_id')->all() : [])) ? 'selected' : '' }}>{{ $department->name }}</option>@endforeach
-</select><small>Hold Ctrl/Command to choose multiple departments. Their HODs can assign this teacher to subjects.</small></div></fieldset>
-<script>document.addEventListener('DOMContentLoaded',function(){const type=document.getElementById('user-type'),c=document.getElementById('student-class'),s=document.getElementById('student-section');function update(){['student','teacher'].forEach(role=>{const f=document.getElementById(role+'-fields');f.hidden=type.value!==role;f.disabled=f.hidden;f.querySelectorAll('[data-required]').forEach(input=>input.required=!f.hidden);});}function sections(){Array.from(s.options).forEach(o=>{o.disabled=!!o.value&&o.dataset.class!==c.value;o.hidden=o.disabled;});if(s.selectedOptions[0]?.disabled)s.value='';}type.addEventListener('change',update);c.addEventListener('change',sections);update();sections();});</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const type = document.getElementById('user-type');
+    const classSelect = document.getElementById('student-class');
+    const sectionSelect = document.getElementById('student-section');
+
+    function update() {
+        ['student', 'teacher'].forEach(function (role) {
+            const fieldset = document.getElementById(role + '-fields');
+            fieldset.hidden = type.value !== role;
+            fieldset.disabled = fieldset.hidden;
+            fieldset.querySelectorAll('[data-required]').forEach(function (input) {
+                input.required = !fieldset.hidden;
+            });
+        });
+    }
+
+    function sections() {
+        Array.from(sectionSelect.options).forEach(function (option) {
+            option.disabled = !!option.value && option.dataset.class !== classSelect.value;
+            option.hidden = option.disabled;
+        });
+        if (sectionSelect.selectedOptions[0] && sectionSelect.selectedOptions[0].disabled) {
+            sectionSelect.value = '';
+        }
+    }
+
+    type.addEventListener('change', update);
+    classSelect.addEventListener('change', sections);
+    update();
+    sections();
+});
+</script>

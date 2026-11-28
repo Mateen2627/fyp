@@ -1,396 +1,347 @@
 @extends('layouts.master')
 @section('page_title', 'Admin Module Dashboard')
+@section('page_subtitle', 'Institution-wide overview and quick access')
+@section('page_icon', 'fa-gauge-high')
 @section('content')
 
+@php
+    // Icon and colour for each known statistic key. Unknown keys get a fallback.
+    $statMeta = [
+        'users'                => ['fa-users', 'indigo'],
+        'teachers'             => ['fa-chalkboard-user', 'emerald'],
+        'students'             => ['fa-user-graduate', 'sky'],
+        'classes'              => ['fa-chalkboard', 'violet'],
+        'courses'              => ['fa-book-open', 'amber'],
+        'assignments'          => ['fa-file-pen', 'rose'],
+        'quizzes'              => ['fa-circle-question', 'violet'],
+        'attendance_records'   => ['fa-calendar-check', 'emerald'],
+        'open_support_tickets' => ['fa-life-ring', 'rose'],
+        'reports'              => ['fa-chart-column', 'sky'],
+    ];
+    $fallbackIcons = ['fa-chart-simple', 'fa-circle-info', 'fa-layer-group'];
+    $fallbackTones = ['indigo', 'emerald', 'sky', 'amber', 'rose', 'violet'];
+    $fallbackIndex = 0;
+@endphp
+
+<div class="ov-wrap">
+
+    <!-- Welcome banner -->
+    <section class="ov-hero" aria-labelledby="ov-welcome">
+        <div class="ov-hero-main">
+            <span class="ov-hero-icon" aria-hidden="true"><i class="fas fa-chart-line"></i></span>
+            <div>
+                <p class="ov-eyebrow">Overview</p>
+                <h2 class="ov-hero-title" id="ov-welcome">Welcome back, {{ Auth::user()->name }}!</h2>
+                <p class="ov-hero-text">Here's the latest institutional overview with role-wide operational statistics.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics -->
+    <section aria-labelledby="ov-stats-title">
+        <div class="ov-section-head">
+            <h3 id="ov-stats-title">Key figures</h3>
+            <p>Current totals</p>
+        </div>
+
+        <div class="ov-stats">
+            @forelse($stats as $label => $count)
+                @php
+                    $key = strtolower((string) $label);
+                    if (isset($statMeta[$key])) {
+                        [$icon, $tone] = $statMeta[$key];
+                    } else {
+                        $icon = $fallbackIcons[$fallbackIndex % count($fallbackIcons)];
+                        $tone = $fallbackTones[$fallbackIndex % count($fallbackTones)];
+                        $fallbackIndex++;
+                    }
+                    $title = ucwords(str_replace('_', ' ', $label));
+                @endphp
+                <div class="ov-stat t-{{ $tone }}">
+                    <span class="ov-stat-icon" aria-hidden="true"><i class="fas {{ $icon }}"></i></span>
+                    <div class="ov-stat-value">{{ number_format($count) }}</div>
+                    <div class="ov-stat-label">{{ $title }}</div>
+                </div>
+            @empty
+                <p class="ov-empty">No statistics available yet.</p>
+            @endforelse
+        </div>
+    </section>
+
+    <!-- Quick actions -->
+    <section aria-labelledby="ov-actions-title">
+        <div class="ov-section-head">
+            <h3 id="ov-actions-title">Quick actions</h3>
+            <p>Jump straight to common tasks</p>
+        </div>
+
+        <nav class="ov-actions" aria-label="Quick actions">
+            <a href="{{ route('admin.users.index') }}" class="ov-action t-indigo">
+                <span class="ov-action-icon" aria-hidden="true"><i class="fas fa-users"></i></span>
+                <div class="ov-action-body">
+                    <h4 class="ov-action-title">Manage Users</h4>
+                    <p class="ov-action-desc">Add, edit or remove system users</p>
+                </div>
+                <span class="ov-action-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ route('admin.classes.index') }}" class="ov-action t-emerald">
+                <span class="ov-action-icon" aria-hidden="true"><i class="fas fa-chalkboard"></i></span>
+                <div class="ov-action-body">
+                    <h4 class="ov-action-title">Manage Classes</h4>
+                    <p class="ov-action-desc">Organise class sections and divisions</p>
+                </div>
+                <span class="ov-action-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ route('admin.courses.index') }}" class="ov-action t-amber">
+                <span class="ov-action-icon" aria-hidden="true"><i class="fas fa-book-open"></i></span>
+                <div class="ov-action-body">
+                    <h4 class="ov-action-title">Manage Courses</h4>
+                    <p class="ov-action-desc">Create and manage course curriculum</p>
+                </div>
+                <span class="ov-action-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ route('tt.index') }}" class="ov-action t-sky">
+                <span class="ov-action-icon" aria-hidden="true"><i class="fas fa-calendar-days"></i></span>
+                <div class="ov-action-body">
+                    <h4 class="ov-action-title">View Timetables</h4>
+                    <p class="ov-action-desc">View and manage class timetables</p>
+                </div>
+                <span class="ov-action-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ route('admin.reports.index') }}" class="ov-action t-violet">
+                <span class="ov-action-icon" aria-hidden="true"><i class="fas fa-chart-column"></i></span>
+                <div class="ov-action-body">
+                    <h4 class="ov-action-title">Reports</h4>
+                    <p class="ov-action-desc">View detailed analytics and reports</p>
+                </div>
+                <span class="ov-action-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+            </a>
+
+            <a href="{{ route('admin.system-settings.index') }}" class="ov-action t-slate">
+                <span class="ov-action-icon" aria-hidden="true"><i class="fas fa-sliders"></i></span>
+                <div class="ov-action-body">
+                    <h4 class="ov-action-title">System Settings</h4>
+                    <p class="ov-action-desc">Configure system preferences</p>
+                </div>
+                <span class="ov-action-arrow" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+            </a>
+        </nav>
+    </section>
+</div>
+
 <style>
-    /* Welcome Banner */
-    .welcome-banner {
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
-        border-radius: 20px;
-        padding: 28px 32px;
-        margin-bottom: 32px;
-        position: relative;
-        overflow: hidden;
-        color: white;
-    }
-    
-    .welcome-banner::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        right: -20%;
-        width: 300px;
-        height: 300px;
-        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
-        border-radius: 50%;
-    }
-    
-    .welcome-banner::after {
-        content: '';
-        position: absolute;
-        bottom: -30%;
-        left: -10%;
-        width: 200px;
-        height: 200px;
-        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-        border-radius: 50%;
-    }
-    
-    .welcome-title {
-        font-size: 24px;
-        font-weight: 700;
-        margin-bottom: 8px;
-        position: relative;
-        z-index: 1;
-    }
-    
-    .welcome-subtitle {
-        font-size: 14px;
-        opacity: 0.9;
-        position: relative;
-        z-index: 1;
-    }
-    
-    /* Stats Cards */
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 20px;
-        margin-bottom: 32px;
-    }
-    
-    .stat-card {
-        background: white;
-        border-radius: 20px;
-        padding: 20px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        border: 1px solid #eef2ff;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .stat-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
-    }
-    
-    .stat-header {
+    /* ===================== Admin module dashboard ===================== */
+    .ov-wrap {
+        --ov-ink: #0f172a;
+        --ov-muted: #64748b;
+        --ov-line: #e2e8f0;
+        --ov-soft: #f8fafc;
+
         display: flex;
-        align-items: center;
+        flex-direction: column;
+        gap: 28px;
+        padding-bottom: 8px;
+    }
+
+    /* ---------- Welcome banner ---------- */
+    .ov-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 26px 30px;
+        border-radius: 22px;
+        color: #fff;
+        background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #7c3aed 82%, #db2777 120%);
+        box-shadow: 0 24px 40px -26px rgba(79, 70, 229, 0.7);
+    }
+    .ov-hero::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(420px 220px at 92% 0%, rgba(255, 255, 255, 0.18), transparent 70%);
+        pointer-events: none;
+    }
+    .ov-hero-main { position: relative; display: flex; align-items: center; gap: 18px; }
+    .ov-hero-icon {
+        width: 56px;
+        height: 56px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        font-size: 1.4rem;
+    }
+    .ov-eyebrow {
+        margin: 0 0 4px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.75);
+    }
+    .ov-hero-title { margin: 0; font-size: 1.55rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; color: #fff; }
+    .ov-hero-text { margin: 6px 0 0; font-size: 0.95rem; color: rgba(255, 255, 255, 0.85); }
+
+    /* ---------- Section headings ---------- */
+    .ov-section-head {
+        display: flex;
+        align-items: baseline;
         justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 12px;
         margin-bottom: 16px;
     }
-    
-    .stat-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-    }
-    
-    .stat-icon.primary { background: #eef2ff; color: #4f46e5; }
-    .stat-icon.success { background: #ecfdf5; color: #10b981; }
-    .stat-icon.warning { background: #fffbeb; color: #f59e0b; }
-    .stat-icon.info { background: #e0f2fe; color: #0ea5e9; }
-    
-    .stat-value {
-        font-size: 32px;
-        font-weight: 800;
-        color: #1e293b;
-        line-height: 1.2;
-    }
-    
-    .stat-label {
-        font-size: 13px;
-        color: #64748b;
-        font-weight: 500;
-        margin-top: 4px;
-        text-transform: capitalize;
-    }
-    
-    /* Quick Actions Section */
-    .section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 20px;
-    }
-    
-    .section-title {
-        font-size: 18px;
-        font-weight: 700;
-        color: #1e293b;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    .section-title i {
-        color: #4f46e5;
-        font-size: 20px;
-    }
-    
-    /* Quick Action Cards */
-    .actions-grid {
+    .ov-section-head h3 { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--ov-ink); }
+    .ov-section-head p { margin: 0; font-size: 0.875rem; color: var(--ov-muted); }
+
+    /* ---------- Colour themes (used by stats and actions) ---------- */
+    .t-indigo  { --ov-accent: #4f46e5; --ov-tint: #eef2ff; }
+    .t-emerald { --ov-accent: #059669; --ov-tint: #ecfdf5; }
+    .t-sky     { --ov-accent: #0284c7; --ov-tint: #f0f9ff; }
+    .t-amber   { --ov-accent: #d97706; --ov-tint: #fffbeb; }
+    .t-rose    { --ov-accent: #e11d48; --ov-tint: #fff1f2; }
+    .t-violet  { --ov-accent: #7c3aed; --ov-tint: #f5f3ff; }
+    .t-slate   { --ov-accent: #475569; --ov-tint: #f1f5f9; }
+
+    /* ---------- Statistics ---------- */
+    .ov-stats {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 20px;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 18px;
     }
-    
-    .action-card {
-        background: white;
-        border-radius: 16px;
-        border: 1px solid #eef2ff;
-        transition: all 0.3s ease;
-        text-decoration: none;
+    .ov-stat {
+        position: relative;
+        overflow: hidden;
+        padding: 20px;
+        border-radius: 18px;
+        background: #fff;
+        border: 1px solid var(--ov-line);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        animation: ovRise 0.5s ease backwards;
+    }
+    .ov-stat::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 3px;
+        background: var(--ov-accent);
+        opacity: 0.8;
+    }
+    .ov-stat:hover { transform: translateY(-3px); box-shadow: 0 18px 30px -20px rgba(15, 23, 42, 0.35); }
+    .ov-stat-icon {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: var(--ov-tint);
+        color: var(--ov-accent);
+        font-size: 1.05rem;
+    }
+    .ov-stat-value {
+        margin-top: 16px;
+        font-size: 1.9rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        color: var(--ov-ink);
+        font-variant-numeric: tabular-nums;
+    }
+    .ov-stat-label { margin-top: 4px; font-size: 0.875rem; font-weight: 500; color: var(--ov-muted); }
+    .ov-empty { grid-column: 1 / -1; margin: 0; padding: 24px; text-align: center; color: var(--ov-muted); background: #fff; border: 1px dashed var(--ov-line); border-radius: 16px; }
+
+    /* ---------- Quick actions ---------- */
+    .ov-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+    .ov-action {
         display: flex;
         align-items: center;
         gap: 16px;
         padding: 20px;
+        border-radius: 18px;
+        background: #fff;
+        border: 1px solid var(--ov-line);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        color: var(--ov-ink);
+        text-decoration: none;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        animation: ovRise 0.5s ease backwards;
     }
-    
-    .action-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 20px 25px -12px rgba(0,0,0,0.1);
-        border-color: #c7d2fe;
+    .ov-action:nth-child(2) { animation-delay: 0.05s; }
+    .ov-action:nth-child(3) { animation-delay: 0.1s; }
+    .ov-action:nth-child(4) { animation-delay: 0.15s; }
+    .ov-action:nth-child(5) { animation-delay: 0.2s; }
+    .ov-action:nth-child(6) { animation-delay: 0.25s; }
+    .ov-action:hover,
+    .ov-action:focus-visible {
+        transform: translateY(-3px);
+        border-color: transparent;
+        box-shadow: 0 22px 40px -24px rgba(15, 23, 42, 0.35);
+        color: var(--ov-ink);
+        text-decoration: none;
     }
-    
-    .action-icon {
-        width: 52px;
-        height: 52px;
-        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
-        border-radius: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
+    .ov-action:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; }
+    .ov-action-icon {
+        width: 50px;
+        height: 50px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        background: var(--ov-tint);
+        color: var(--ov-accent);
+        font-size: 1.15rem;
+        transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
     }
-    
-    .action-card:hover .action-icon {
+    .ov-action:hover .ov-action-icon,
+    .ov-action:focus-visible .ov-action-icon {
+        background: var(--ov-accent);
+        color: #fff;
         transform: scale(1.05);
-        background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
     }
-    
-    .action-card:hover .action-icon i {
-        color: white;
+    .ov-action-body { flex: 1; min-width: 0; }
+    .ov-action-title { margin: 0 0 3px; font-size: 1rem; font-weight: 700; color: var(--ov-ink); }
+    .ov-action-desc { margin: 0; font-size: 0.85rem; line-height: 1.45; color: var(--ov-muted); }
+    .ov-action-arrow { color: #cbd5e1; transition: transform 0.25s ease, color 0.25s ease; }
+    .ov-action:hover .ov-action-arrow,
+    .ov-action:focus-visible .ov-action-arrow { color: var(--ov-accent); transform: translateX(3px); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1199.98px) {
+        .ov-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    
-    .action-icon i {
-        font-size: 24px;
-        color: #4f46e5;
-        transition: all 0.3s ease;
+    @media (max-width: 767.98px) {
+        .ov-hero { padding: 22px; border-radius: 18px; }
+        .ov-hero-title { font-size: 1.3rem; }
+        .ov-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .ov-stat { padding: 16px; border-radius: 16px; }
+        .ov-stat-value { font-size: 1.5rem; margin-top: 12px; }
+        .ov-stat-icon { width: 40px; height: 40px; font-size: 0.95rem; }
+        .ov-actions { grid-template-columns: 1fr; gap: 12px; }
+        .ov-action { padding: 16px; border-radius: 16px; gap: 14px; }
+        .ov-action-icon { width: 44px; height: 44px; font-size: 1rem; }
+        .ov-action-title { font-size: 0.95rem; }
     }
-    
-    .action-content {
-        flex: 1;
+
+    /* ---------- Motion ---------- */
+    @keyframes ovRise {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: none; }
     }
-    
-    .action-title {
-        font-size: 16px;
-        font-weight: 600;
-        color: #1e293b;
-        margin-bottom: 4px;
-    }
-    
-    .action-desc {
-        font-size: 12px;
-        color: #64748b;
-    }
-    
-    .action-arrow {
-        color: #cbd5e1;
-        transition: all 0.3s ease;
-    }
-    
-    .action-card:hover .action-arrow {
-        color: #4f46e5;
-        transform: translateX(4px);
-    }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-        .welcome-banner {
-            padding: 20px 24px;
-        }
-        
-        .welcome-title {
-            font-size: 20px;
-        }
-        
-        .stats-grid {
-            gap: 12px;
-        }
-        
-        .stat-value {
-            font-size: 24px;
-        }
-        
-        .stat-icon {
-            width: 40px;
-            height: 40px;
-            font-size: 18px;
-        }
-        
-        .actions-grid {
-            gap: 12px;
-        }
-        
-        .action-card {
-            padding: 16px;
-        }
-        
-        .action-icon {
-            width: 44px;
-            height: 44px;
-        }
-        
-        .action-icon i {
-            font-size: 20px;
-        }
-        
-        .action-title {
-            font-size: 14px;
-        }
-    }
-    
-    @media (max-width: 480px) {
-        .stats-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-        
-        .actions-grid {
-            grid-template-columns: 1fr;
-        }
+    @media (prefers-reduced-motion: reduce) {
+        .ov-stat, .ov-action { animation: none; transition: none; }
     }
 </style>
-
-<div class="admin-dashboard">
-    <!-- Welcome Banner -->
-    <div class="welcome-banner">
-        <div class="welcome-title">
-            <i class="fas fa-chart-line me-2"></i> Welcome back, {{ Auth::user()->name }}!
-        </div>
-        <div class="welcome-subtitle">
-            Here's the latest institutional overview with role-wide operational statistics.
-        </div>
-    </div>
-
-    <!-- Stats Cards -->
-    <div class="stats-grid">
-        @php
-            $iconColors = ['primary', 'success', 'warning', 'info'];
-            $iconClasses = ['fas fa-users', 'fas fa-book', 'fas fa-chalkboard', 'fas fa-user-graduate'];
-            $index = 0;
-        @endphp
-        @foreach($stats as $label => $count)
-            @php
-                $iconColor = $iconColors[$index % count($iconColors)];
-                $iconClass = $iconClasses[$index % count($iconClasses)];
-                $displayLabel = str_replace('_', ' ', $label);
-                $index++;
-            @endphp
-            <div class="stat-card">
-                <div class="stat-header">
-                    <div class="stat-icon {{ $iconColor }}">
-                        <i class="{{ $iconClass }}"></i>
-                    </div>
-                </div>
-                <div class="stat-value">{{ number_format($count) }}</div>
-                <div class="stat-label">{{ ucfirst($displayLabel) }}</div>
-            </div>
-        @endforeach
-    </div>
-
-    <!-- Quick Actions Section -->
-    <div class="section-header">
-        <h3 class="section-title">
-            <i class="fas fa-bolt"></i> Quick Actions
-        </h3>
-    </div>
-
-    <div class="actions-grid">
-        <a href="{{ route('admin.users.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-users"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Manage Users</div>
-                <div class="action-desc">Add, edit or remove system users</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        </a>
-
-        <a href="{{ route('admin.classes.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-chalkboard"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Manage Classes</div>
-                <div class="action-desc">Organize class sections and divisions</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        </a>
-
-        <a href="{{ route('admin.courses.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-book-open"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Manage Courses</div>
-                <div class="action-desc">Create and manage course curriculum</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        </a>
-
-        <a href="{{ route('tt.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-chalkboard-user"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">View Timetables</div>
-                <div class="action-desc">Assign teachers to classes and courses</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        </a>
-
-        <a href="{{ route('admin.reports.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-chart-line"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">Reports</div>
-                <div class="action-desc">View detailed analytics and reports</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        </a>
-
-        <a href="{{ route('admin.system-settings.index') }}" class="action-card">
-            <div class="action-icon">
-                <i class="fas fa-sliders-h"></i>
-            </div>
-            <div class="action-content">
-                <div class="action-title">System Settings</div>
-                <div class="action-desc">Configure system preferences</div>
-            </div>
-            <div class="action-arrow">
-                <i class="fas fa-chevron-right"></i>
-            </div>
-        </a>
-    </div>
-</div>
 
 @endsection
