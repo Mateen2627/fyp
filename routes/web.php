@@ -22,6 +22,18 @@ Route::group(['middleware' => 'auth'], function () {
     // Route::get('/', 'HomeController@dashboard')->name('home');
     Route::get('/home', 'HomeController@dashboard')->name('home');
     Route::get('/dashboard', 'HomeController@dashboard')->name('dashboard');
+    Route::post('/notifications/read-all', function () {
+        Auth::user()->unreadNotifications->markAsRead();
+        return back();
+    })->name('notifications.read_all');
+    Route::get('/notifications/{notification}/open', function ($notification) {
+        $item = Auth::user()->notifications()->findOrFail($notification);
+        $item->markAsRead();
+        $target = data_get($item->data, 'url', route('dashboard'));
+        return redirect($target);
+    })->name('notifications.open');
+    Route::get('/support-tickets', 'SupportTicketController@index')->name('support-tickets.index');
+    Route::put('/support-tickets/{ticket}', 'SupportTicketController@update')->name('support-tickets.update');
 
     Route::group(['prefix' => 'my_account'], function() {
         Route::get('/', 'MyAccountController@edit_profile')->name('my_account');

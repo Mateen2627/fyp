@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
 
 class UserUpdate extends FormRequest
 {
@@ -20,14 +22,15 @@ class UserUpdate extends FormRequest
     public function rules()
     {
         return [
+            'name' => 'required|string|min:2|max:150',
             'reference_photo_path' => 'prohibited',
             'reference_photo' => 'prohibited',
             'phone' => 'sometimes|nullable|string|min:6|max:20',
             'phone2' => 'sometimes|nullable|string|min:6|max:20',
-            'email' => 'sometimes|nullable|email|max:100|unique:users,id',
-            'username' => 'sometimes|nullable|alpha_dash|min:8|max:100|unique:users',
+            'email' => ['sometimes', 'nullable', 'email', 'max:100', Rule::unique('users', 'email')->ignore(Auth::id())],
+            'username' => ['sometimes', 'nullable', 'alpha_dash', 'min:8', 'max:100', Rule::unique('users', 'username')->ignore(Auth::id())],
             'photo' => 'sometimes|nullable|image|mimes:jpeg,gif,png,jpg|max:2048',
-            'address' => 'required|string|min:6|max:120'
+            'address' => 'sometimes|nullable|string|max:255'
         ];
     }
 

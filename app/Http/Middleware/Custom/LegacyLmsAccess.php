@@ -15,6 +15,10 @@ class LegacyLmsAccess
         }
         foreach (['User' => 'admin.users.index', 'StudentRecord' => 'admin.users.index', 'MyClass' => 'admin.classes.index', 'Section' => 'admin.classes.index', 'Promotion' => 'admin.users.index'] as $name => $route) {
             if (strpos($action, '\\'.$name.'Controller@') !== false) {
+                // StudentRecordController@show enforces student/parent ownership itself.
+                if ($name === 'StudentRecord' && strpos($action, 'StudentRecordController@show') !== false && $request->isMethod('GET')) {
+                    return $next($request);
+                }
                 abort_unless(in_array($request->user()->user_type, ['admin', 'super_admin'], true) && $request->isMethod('GET'), 403);
                 return redirect()->route($route);
             }

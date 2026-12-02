@@ -14,6 +14,7 @@ If migrations are already current, only `php artisan db:seed` is needed. The LMS
 - Seven departments: Computer Science, Software Engineering, Information Technology, Artificial Intelligence, English, Psychology, and Management Sciences.
 - Eight semester classes per department (56 classes), each with active sections A and B (112 sections).
 - Ten students per section (1,120 students), each with a unique admission number and a student record matching their section and semester.
+- One parent account linked to each of the 1,120 seeded students. Each parent can use the existing parent pages to view that student's attendance and academic progress.
 - Thirty teachers, including all six supplied faculty names, plus a super admin, admin, and accountant.
 - Neelofer as HOD for CS/AI; Rao Kashif as HOD for IT/SE; M Zainulabideen as coordinator for CS/AI; Mustajeeb ur Rehman as coordinator for IT/SE. Other departments retain sample leaders. Every section has a sample class incharge. Leaders also remain subject teachers.
 - Both subjects and courses, with matching teacher assignments, so the legacy marks screens and newer teacher/student course screens have data.
@@ -22,6 +23,8 @@ If migrations are already current, only `php artisan db:seed` is needed. The LMS
 ## Login credentials
 
 Every account created by these seeders has password **`cj`**, stored using Laravel hashing.
+
+Each NUML-seeded student has a dedicated linked parent login. Parent usernames use `parent_<student first name>` where unique (for example, `parent_marjan`); duplicate first names get numeric suffixes. The seeded password is `cj`, matching the seeded student's password. Parents can sign in and use their dashboard, attendance, and academics pages to view the linked child's progress. Rerun `php artisan db:seed` to create or refresh these demo accounts and links.
 
 | Account | Username on an empty database |
 | --- | --- |
@@ -66,7 +69,9 @@ Leadership authorization uses `department_staff`. HODs manage teaching allocatio
 
 Edit [Support/NumlSeedData.php](Support/NumlSeedData.php) for the initial roster, subjects, and faculty, and [DepartmentStaffTableSeeder.php](DepartmentStaffTableSeeder.php) for leadership mappings. Keep stable user codes unchanged. Rerunning resets active seeded passwords to `cj`, reapplies the named leadership mappings, and preserves administrator student placements and HOD teaching changes. Archived accounts are not restored. It preserves unrelated users, records, and their relationships. It does not delete previous school demo data or remove entries removed from the catalog. Configured contact details and term dates are preserved. Changing the initial roster settings does not move existing students; use the administrator tools for that.
 
-`DatabaseSeeder` runs in one transaction. All seeders use natural keys instead of assuming database IDs or deleting tables. To inspect actual usernames, query `users` where `code` starts with `NUML-`.
+`DatabaseSeeder` runs in one transaction. All seeders use natural keys instead of assuming database IDs or deleting tables. The parent seeder only fills an empty parent link or refreshes a link to its own seeded parent; it preserves administrator-assigned parent relationships. To inspect actual usernames, query `users` where `code` starts with `NUML-`.
+
+`NotificationsTableSeeder` backfills persistent notifications for existing assignments (to relevant students) and support tickets (to assigned teachers/HOD/coordinators). It is safe to rerun and does not reset notifications that have already been read.
 
 Run the integration verification without changing your configured database:
 

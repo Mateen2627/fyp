@@ -29,7 +29,9 @@ class DatabaseSeeder extends Seeder
                 CoursesTableSeeder::class,
                 TeacherAssignmentsTableSeeder::class,
                 StudentRecordsTableSeeder::class,
+                StudentParentsTableSeeder::class,
                 SkillsTableSeeder::class,
+                NotificationsTableSeeder::class,
             ]);
         });
 

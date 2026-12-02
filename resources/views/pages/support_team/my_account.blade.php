@@ -22,14 +22,12 @@
                     Change Password
                 </a>
             </li>
-            @if(Qs::userIsPTA() || Qs::userIsStudent())
                 <li class="nav-item ms-auto">
                     <a href="#edit-profile" class="nav-link px-3 px-sm-4" data-toggle="tab" role="tab">
                         <i class="icon-user-edit me-1 d-none d-sm-inline"></i>
                         Manage Profile
                     </a>
                 </li>
-            @endif
         </ul>
 
         <!-- Tab Content -->
@@ -154,7 +152,6 @@
             </div>
 
             <!-- Edit Profile Tab -->
-            @if(Qs::userIsPTA() || Qs::userIsStudent())
             <div class="tab-pane fade" id="edit-profile" role="tabpanel">
                 <div class="row justify-content-center justify-content-md-start">
                     <div class="col-12 col-md-8">
@@ -196,8 +193,7 @@
                                             <span class="input-group-text bg-light border-end-0">
                                                 <i class="icon-user text-muted"></i>
                                             </span>
-                                            <input disabled class="form-control bg-light border-start-0 ps-0" 
-                                                   type="text" value="{{ $my->name }}">
+                                            <input name="name" class="form-control border-start-0 ps-0" type="text" value="{{ old('name', $my->name) }}" required maxlength="150">
                                         </div>
                                     </div>
 
@@ -295,7 +291,6 @@
                     </div>
                 </div>
             </div>
-            @endif
         </div>
     </div>
 </div>

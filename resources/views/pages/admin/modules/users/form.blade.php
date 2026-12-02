@@ -62,7 +62,7 @@
             <div class="col-md-6 form-group">
                 <label for="user-type">Account type</label>
                 <select id="user-type" name="user_type" class="form-control" required>
-                    @foreach(Auth::user()->user_type === 'super_admin' ? ['student','teacher','admin','super_admin','accountant','librarian','parent'] : ['student','teacher','admin','accountant','librarian','parent'] as $type)
+                    @foreach(Auth::user()->user_type === 'super_admin' ? ['student','teacher','admin','super_admin','accountant','librarian'] : ['student','teacher','admin','accountant','librarian'] as $type)
                         <option value="{{ $type }}" {{ old('user_type', optional($record)->user_type ?: 'student') === $type ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $type)) }}</option>
                     @endforeach
                 </select>
@@ -153,6 +153,24 @@
                 <label for="student-year">Year admitted</label>
                 <input id="student-year" name="year_admitted" type="number" min="2000" max="{{ date('Y') }}" class="form-control" data-required value="{{ old('year_admitted', optional($student)->year_admitted ?: 2023) }}">
             </div>
+            <div class="col-12"><h6 class="mt-3">Parent details</h6></div>
+            <div class="col-md-6 form-group">
+                <label for="parent-name">Parent name</label>
+                <input id="parent-name" name="parent_name" class="form-control" maxlength="200" data-required value="{{ old('parent_name', optional(optional($student)->my_parent)->name) }}">
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="parent-username">Parent username</label>
+                <input id="parent-username" name="parent_username" class="form-control" maxlength="100" data-required value="{{ old('parent_username', optional(optional($student)->my_parent)->username) }}">
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="parent-email">Parent email (optional)</label>
+                <input id="parent-email" type="email" name="parent_email" class="form-control" maxlength="100" value="{{ old('parent_email', optional(optional($student)->my_parent)->email) }}">
+            </div>
+            <div class="col-md-6 form-group">
+                <label for="parent-phone">Parent phone (optional)</label>
+                <input id="parent-phone" name="parent_phone" class="form-control" maxlength="30" value="{{ old('parent_phone', optional(optional($student)->my_parent)->phone) }}">
+                <small class="uf-help">A dedicated parent login is created with this student. Initial password: cj.</small>
+            </div>
         </div>
     </fieldset>
 
@@ -173,7 +191,26 @@
                     <option value="{{ $department->id }}" {{ in_array($department->id, old('department_ids', $record ? $record->departmentRoles->pluck('department_id')->all() : [])) ? 'selected' : '' }}>{{ $department->name }}</option>
                 @endforeach
             </select>
-            <small class="uf-help">Hold Ctrl (Windows) or Command (Mac) to choose multiple departments. Their HODs can assign this teacher to subjects.</small>
+            <small class="uf-help">Hold Ctrl (Windows) or Command (Mac) to choose multiple departments.</small>
+        </div>
+        <div class="form-group">
+            <label>Additional responsibilities by department</label>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered mb-0">
+                    <thead><tr><th>Department</th><th>HOD</th><th>Coordinator</th></tr></thead>
+                    <tbody>
+                    @foreach($departments as $department)
+                        @php($membership = $record ? $record->departmentRoles->firstWhere('department_id', $department->id) : null)
+                        <tr>
+                            <td>{{ $department->name }}</td>
+                            <td><input type="checkbox" name="department_roles[{{ $department->id }}][is_hod]" value="1" {{ old('department_roles.'.$department->id.'.is_hod', optional($membership)->is_hod) ? 'checked' : '' }} aria-label="HOD in {{ $department->name }}"></td>
+                            <td><input type="checkbox" name="department_roles[{{ $department->id }}][is_coordinator]" value="1" {{ old('department_roles.'.$department->id.'.is_coordinator', optional($membership)->is_coordinator) ? 'checked' : '' }} aria-label="Coordinator in {{ $department->name }}"></td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <small class="uf-help">Select a department above before assigning its leadership role. A teacher can hold both roles or serve in more than one department.</small>
         </div>
     </fieldset>
 

@@ -9,6 +9,8 @@ use Illuminate\Validation\ValidationException;
 use App\Models\Assignment;
 use App\Models\StudentAssignmentSubmission;
 use App\Models\TeacherAssignment;
+use App\Models\StudentRecord;
+use App\Notifications\AssignmentCreatedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -56,7 +58,12 @@ class AssignmentController extends Controller
         $data['teacher_id'] = Auth::id();
         $data['attachment_path'] = $request->hasFile('attachment') ? $request->file('attachment')->store('assignment_materials', 'local') : null;
 
-        Assignment::create($data);
+        $assignment = Assignment::create($data);
+        $students = StudentRecord::where('my_class_id', $assignment->my_class_id);
+        if ($assignment->section_id) { $students->where('section_id', $assignment->section_id); }
+        foreach ($students->with('user')->get() as $student) {
+            if ($student->user) { $student->user->notify(new AssignmentCreatedNotification($assignment)); }
+        }
 
         return redirect()->route('teacher.assignments.index')->with('flash_success', 'Assignment created.');
     }

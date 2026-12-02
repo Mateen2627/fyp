@@ -53,5 +53,6 @@
 
 @include('partials.inc_bottom')
 @yield('scripts')
+<script src="{{ asset('assets/js/module_navigation.js') }}?v=4"></script>
 </body>
 </html>

@@ -79,6 +79,7 @@ class ManageUserController extends Controller
             // Authentication excludes archived users immediately.
             TeacherAssignment::where('teacher_id', $user->id)->delete();
             $user->departmentRoles()->delete();
+            StudentRecord::where('my_parent_id', $user->id)->update(['my_parent_id' => null]);
             StudentRecord::where('user_id', $user->id)->delete();
             Section::where('teacher_id', $user->id)->update(['teacher_id' => null]);
             $user->delete();
@@ -90,8 +91,8 @@ class ManageUserController extends Controller
     {
         $id = $user ? $user->id : null;
         $types = Auth::user()->user_type === 'super_admin'
-            ? 'super_admin,admin,teacher,accountant,librarian,student,parent'
-            : 'admin,teacher,accountant,librarian,student,parent';
+            ? 'super_admin,admin,teacher,accountant,librarian,student'
+            : 'admin,teacher,accountant,librarian,student';
         $rules = [
             'name' => 'required|string|max:200',
             'email' => ['nullable', 'email', 'max:100', Rule::unique('users')->ignore($id)],
@@ -110,10 +111,20 @@ class ManageUserController extends Controller
                 'year_admitted' => 'required|integer|min:2000|max:'.date('Y'),
                 'session' => ['required', 'regex:/^20[0-9]{2}-20[0-9]{2}$/'],
                 'adm_no' => ['required', 'string', 'max:30', Rule::unique('student_records')->ignore($user && $user->student_record ? $user->student_record->id : null)],
+                'parent_name' => 'required|string|max:200',
+                'parent_username' => ['required', 'string', 'max:100', Rule::unique('users', 'username')],
+                'parent_email' => ['nullable', 'email', 'max:100', Rule::unique('users', 'email')],
+                'parent_phone' => 'nullable|string|max:30',
             ];
         }
         if ($request->user_type === 'teacher') {
-            $rules += ['department_ids' => 'required|array|min:1', 'department_ids.*' => 'required|integer|distinct|exists:class_types,id'];
+            $rules += [
+                'department_ids' => 'required|array|min:1',
+                'department_ids.*' => 'required|integer|distinct|exists:class_types,id',
+                'department_roles' => 'nullable|array',
+                'department_roles.*.is_hod' => 'nullable|boolean',
+                'department_roles.*.is_coordinator' => 'nullable|boolean',
+            ];
         }
         $data = $request->validate($rules);
         if ($user && $user->user_type !== $data['user_type']) {
@@ -134,7 +145,31 @@ class ManageUserController extends Controller
             else { $user = User::create(array_merge($values, ['code' => strtoupper(Str::random(12))])); }
 
             if ($user->user_type === 'student') {
-                StudentRecord::updateOrCreate(['user_id' => $user->id], collect($data)->only(['my_class_id', 'section_id', 'session', 'adm_no', 'year_admitted'])->all());
+                $existingStudent = $user->student_record;
+                $parent = $existingStudent && $existingStudent->my_parent_id
+                    ? User::find($existingStudent->my_parent_id)
+                    : null;
+                if ($parent) {
+                    $parent->update([
+                        'name' => $data['parent_name'],
+                        'username' => $data['parent_username'],
+                        'email' => $data['parent_email'] ?? null,
+                        'phone' => $data['parent_phone'] ?? null,
+                    ]);
+                } else {
+                    $parent = User::create([
+                        'name' => $data['parent_name'],
+                        'username' => $data['parent_username'],
+                        'email' => $data['parent_email'] ?? null,
+                        'phone' => $data['parent_phone'] ?? null,
+                        'user_type' => 'parent',
+                        'code' => strtoupper(Str::random(12)),
+                        'password' => Hash::make('cj'),
+                    ]);
+                }
+                $studentData = collect($data)->only(['my_class_id', 'section_id', 'session', 'adm_no', 'year_admitted'])->all();
+                $studentData['my_parent_id'] = $parent->id;
+                StudentRecord::updateOrCreate(['user_id' => $user->id], $studentData);
             } elseif ($user->user_type === 'teacher') {
                 $removed = $user->departmentRoles()->whereNotIn('department_id', $data['department_ids'])->get();
                 foreach ($removed as $membership) {
@@ -145,7 +180,11 @@ class ManageUserController extends Controller
                     $membership->delete();
                 }
                 foreach ($data['department_ids'] as $departmentId) {
-                    DepartmentStaff::firstOrCreate(['department_id' => $departmentId, 'user_id' => $user->id]);
+                    $leadership = $data['department_roles'][$departmentId] ?? [];
+                    DepartmentStaff::updateOrCreate(
+                        ['department_id' => $departmentId, 'user_id' => $user->id],
+                        ['is_hod' => !empty($leadership['is_hod']), 'is_coordinator' => !empty($leadership['is_coordinator'])]
+                    );
                 }
                 StaffRecord::firstOrCreate(['user_id' => $user->id], ['code' => $user->code, 'emp_date' => now()->toDateString()]);
             }
@@ -167,6 +206,10 @@ class ManageUserController extends Controller
 
     private function formData($user = null)
     {
-        return ['record' => $user, 'classes' => MyClass::with('section')->orderBy('name')->get(), 'departments' => ClassType::orderBy('name')->get()];
+        return [
+            'record' => $user,
+            'classes' => MyClass::with('section')->orderBy('name')->get(),
+            'departments' => ClassType::orderBy('name')->get(),
+        ];
     }
 }

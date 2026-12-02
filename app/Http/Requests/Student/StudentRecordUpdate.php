@@ -33,7 +33,7 @@ class StudentRecordUpdate extends FormRequest
             'state_id' => 'required',
             'lga_id' => 'required',
             'nal_id' => 'required',
-            'my_parent_id' => 'sometimes|nullable',
+            'my_parent_id' => 'sometimes|nullable|integer|exists:users,id,user_type,parent',
             'dorm_id' => 'sometimes|nullable',
         ];
     }

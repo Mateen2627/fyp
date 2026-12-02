@@ -1,9 +1,10 @@
 @php
     $authUser = Auth::user();
     $studentRecord = Qs::userIsStudent() ? Qs::findStudentRecord($authUser->id) : null;
-    $profileUrl = $studentRecord
-        ? route('students.show', Qs::hash($studentRecord->id))
-        : route('users.show', Qs::hash($authUser->id));
+    $profileUrl = route('my_account');
+    $notificationsTableReady = \Illuminate\Support\Facades\Schema::hasTable('notifications');
+    $appNotifications = $notificationsTableReady ? $authUser->notifications()->latest()->take(8)->get() : collect();
+    $unreadNotifications = $notificationsTableReady ? $authUser->unreadNotifications()->count() : 0;
 @endphp
 
 <nav class="navbar navbar-expand-md navbar-app" aria-label="Top navigation">
@@ -52,6 +53,19 @@
 
         <!-- Right side: alerts and account -->
         <ul class="navbar-nav nb-right">
+            <li class="nav-item dropdown">
+                <a href="#" class="nb-icon-btn nb-notification-toggle dropdown-toggle" data-toggle="dropdown" aria-label="Notifications, {{ $unreadNotifications }} unread">
+                    <i class="fas fa-bell" aria-hidden="true"></i>@if($unreadNotifications)<span class="nb-notification-count">{{ $unreadNotifications > 99 ? '99+' : $unreadNotifications }}</span>@endif
+                </a>
+                <div class="dropdown-menu dropdown-menu-right nb-notification-menu">
+                    <div class="d-flex justify-content-between align-items-center px-2 py-1"><strong>Notifications</strong>
+                        @if($unreadNotifications)<form method="post" action="{{ route('notifications.read_all') }}">@csrf<button class="btn btn-link btn-sm p-0">Mark all read</button></form>@endif
+                    </div><div class="dropdown-divider"></div>
+                    @forelse($appNotifications as $notification)
+                        <a href="{{ route('notifications.open', $notification->id) }}" class="dropdown-item px-2 py-2 {{ $notification->read_at ? 'text-muted' : 'font-weight-bold' }}"><div>{{ data_get($notification->data, 'message', 'You have a new notification.') }}</div><small>{{ $notification->created_at->diffForHumans() }}</small></a>
+                    @empty<div class="px-2 py-3 text-muted">No notifications yet.</div>@endforelse
+                </div>
+            </li>
             <li class="nav-item">
                 <button type="button" class="nb-pill nb-alerts" id="notification-permission-toggle" aria-pressed="false" title="Enable browser notifications">
                     <svg class="nb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -340,6 +354,12 @@
     .navbar-app .nb-tile.slate { background: #f1f5f9; color: #475569; }
     .navbar-app .nb-tile.rose { background: #fef2f2; color: #dc2626; }
     .navbar-app .dropdown-divider { margin: 6px 4px; border-top: 1px solid #eef2f7; }
+    .navbar-app .nb-notification-toggle { position: relative; }
+    .navbar-app .nb-notification-toggle > i { font-size: 16px; }
+    .navbar-app .nb-notification-count { position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px; border: 2px solid #fff; border-radius: 999px; background: #dc2626; color: #fff; font-size: 9px; font-weight: 700; line-height: 13px; text-align: center; }
+    .navbar-app .nb-notification-menu { width: 340px; max-height: 420px; overflow-y: auto; padding: 8px; border: 1px solid var(--nb-line); border-radius: 14px; box-shadow: 0 24px 48px -16px rgba(15,23,42,.25); }
+    .navbar-app .nb-notification-menu .dropdown-item { white-space: normal; border-radius: 9px; line-height: 1.4; }
+    .navbar-app .nb-notification-menu .dropdown-item:hover { background: #f1f5f9; }
 
     /* Tablet: keep the bar on one line */
     @media (min-width: 768px) and (max-width: 991.98px) {
