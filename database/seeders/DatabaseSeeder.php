@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
                 CoursesTableSeeder::class,
                 TeacherAssignmentsTableSeeder::class,
                 StudentRecordsTableSeeder::class,
+                Summer2026ClassSeeder::class,
                 StudentParentsTableSeeder::class,
                 SkillsTableSeeder::class,
                 NotificationsTableSeeder::class,

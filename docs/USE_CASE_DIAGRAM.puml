@@ -1,0 +1,99 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor Guest
+actor "Administrator" as Admin
+actor HOD
+actor Coordinator
+actor "Subject Teacher" as Teacher
+actor Student
+actor Parent
+actor "Face Verification Service" as FaceAPI
+
+rectangle "NUML Student Management and LMS" {
+  usecase "Sign in / sign out" as UCAuth
+  usecase "Manage own account" as UCAccount
+  usecase "View dashboard" as UCDashboard
+  usecase "Manage users and student enrollment" as UCUsers
+  usecase "Manage classes, sections, courses\nand system settings" as UCAcademicCatalog
+  usecase "Upload official student\nreference photo" as UCReference
+  usecase "Assign subject teachers\nwithin department" as UCAssign
+  usecase "Manage department timetable\nand time slots" as UCTimetable
+  usecase "View department progress" as UCProgress
+  usecase "Publish assignments and quizzes" as UCPublish
+  usecase "Grade submissions and\nenter subject marks" as UCGrade
+  usecase "Submit assignments and quizzes" as UCSubmit
+  usecase "View courses, marks, reports\nand attendance" as UCViewStudent
+  usecase "Mark attendance using\nlive face capture" as UCFaceAttendance
+  usecase "Verify face and anti-spoof" as UCVerify
+  usecase "Check campus location,\nlesson and attendance window" as UCValidate
+  usecase "View child's attendance\nand academic progress" as UCParentView
+  usecase "Manage support tickets" as UCSupport
+  usecase "Manage help request" as UCHelp
+}
+
+Guest --> UCAuth
+Admin --> UCAuth
+HOD --> UCAuth
+Coordinator --> UCAuth
+Teacher --> UCAuth
+Student --> UCAuth
+Parent --> UCAuth
+
+Admin --> UCUsers
+Admin --> UCAcademicCatalog
+Admin --> UCReference
+Admin --> UCDashboard
+Admin --> UCSupport
+
+HOD --> UCAssign
+HOD --> UCProgress
+HOD --> UCPublish
+HOD --> UCGrade
+HOD --> UCDashboard
+
+Coordinator --> UCTimetable
+Coordinator --> UCProgress
+Coordinator --> UCReference
+Coordinator --> UCPublish
+Coordinator --> UCGrade
+Coordinator --> UCDashboard
+
+Teacher --> UCPublish
+Teacher --> UCGrade
+Teacher --> UCTimetable
+Teacher --> UCDashboard
+
+Student --> UCSubmit
+Student --> UCViewStudent
+Student --> UCFaceAttendance
+Student --> UCHelp
+Student --> UCDashboard
+
+Parent --> UCParentView
+Parent --> UCDashboard
+
+Admin --> UCAccount
+HOD --> UCAccount
+Coordinator --> UCAccount
+Teacher --> UCAccount
+Student --> UCAccount
+Parent --> UCAccount
+
+UCFaceAttendance ..> UCVerify : <<include>>
+UCFaceAttendance ..> UCValidate : <<include>>
+FaceAPI --> UCVerify
+UCSupport --> UCHelp
+
+note right of UCFaceAttendance
+  Student may check in for their own scheduled lesson
+  from 15 minutes before it starts until it ends.
+end note
+
+note right of UCProgress
+  HODs and coordinators view department data.
+  Their own teaching actions follow teacher permissions.
+end note
+@enduml

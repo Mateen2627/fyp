@@ -350,11 +350,14 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             navigator.geolocation.getCurrentPosition(resolve, function (error) {
                 const messages = {
-                    1: 'Location permission was denied. Allow precise location in your browser, then try again.',
+                    1: 'Chrome allows location for this site, but the browser/device still denied the location request. On Windows, turn on Settings > Privacy & security > Location, including “Let desktop apps access your location”. Then reload this page. If it remains blocked, open Chrome Site settings for 127.0.0.1:8000, reset Location permission, reload, and choose Allow.',
                     2: 'Your device could not determine its location. Turn on location services and try again.',
                     3: 'Getting your location took too long. Move to an open area and try again.'
                 };
-                reject(new Error(messages[error.code] || 'Unable to get your device location.'));
+                const detail = error && error.message ? ' Browser detail: ' + error.message : '';
+                const failure = new Error((messages[error.code] || 'Unable to get your device location.') + detail);
+                failure.locationCode = error.code;
+                reject(failure);
             }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
         });
     }

@@ -1,37 +1,68 @@
 @php($student = $record ? $record->student_record : null)
 <style>
     /* Scoped to .uf so these rules do not affect other pages */
-    .uf { color: #1e293b; font-size: 14px; }
+    .uf { color: #1e293b; font-size: 14px; line-height: 1.55; }
     .uf [hidden] { display: none !important; }
+    .uf fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
-    .uf .uf-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); padding: 20px 22px 6px; margin: 0 0 20px; min-width: 0; }
-    .uf .uf-card-head { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding-bottom: 14px; border-bottom: 1px solid #eef2f7; }
-    .uf .uf-card-head h6 { margin: 0; font-size: 15px; font-weight: 700; color: #0f172a; }
-    .uf .uf-card-head p { margin: 2px 0 0; font-size: 12.5px; color: #64748b; }
-
-    .uf .uf-ico { width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
+    /* Cards */
+    .uf .uf-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .08); padding: 22px 24px 8px; margin: 0 0 20px; min-width: 0; }
+    .uf .uf-card-head { display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding-bottom: 16px; border-bottom: 1px solid #eef2f7; }
+    .uf .uf-card-head h6 { margin: 0; font-size: 15.5px; font-weight: 700; color: #0f172a; letter-spacing: -.01em; }
+    .uf .uf-card-head p { margin: 3px 0 0; font-size: 12.5px; color: #64748b; }
+    .uf .uf-ico { width: 40px; height: 40px; flex: 0 0 40px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; }
     .uf .uf-ico.is-indigo { background: #eef2ff; color: #4338ca; }
     .uf .uf-ico.is-sky { background: #e0f2fe; color: #0369a1; }
     .uf .uf-ico.is-emerald { background: #d1fae5; color: #047857; }
     .uf .uf-ico.is-violet { background: #ede9fe; color: #6d28d9; }
 
-    .uf label { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    .uf .form-group { margin-bottom: 16px; }
-    .uf .form-control { min-height: 42px; height: auto; padding: 9px 12px; font-size: 14px; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: none; transition: border-color .15s ease, box-shadow .15s ease; }
-    .uf .form-control::placeholder { color: #94a3b8; }
-    .uf .form-control:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, .18); }
-    .uf select.form-control[multiple] { padding: 6px; }
-    .uf select.form-control[multiple] option { padding: 6px 8px; border-radius: 6px; }
-    .uf .uf-help { display: block; margin-top: 6px; font-size: 12px; line-height: 1.5; color: #64748b; }
+    /* Sub-section inside a card (e.g. Parent details) */
+    .uf .uf-sub { display: flex; align-items: center; gap: 10px; margin: 8px 0 14px; padding-top: 16px; border-top: 1px dashed #e2e8f0; font-size: 13px; font-weight: 700; color: #334155; }
+    .uf .uf-sub i { color: #6366f1; }
 
-    .uf .uf-photo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px 20px; padding: 16px; margin-bottom: 18px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafbff; }
+    /* Labels and fields */
+    .uf label { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .uf .uf-req { color: #e11d48; margin-left: 2px; }
+    .uf .form-group { margin-bottom: 18px; }
+    .uf .form-control { min-height: 44px; height: auto; padding: 10px 14px; font-size: 14px; color: #0f172a; background: #fff; border: 1px solid #cbd5e1; border-radius: 11px; box-shadow: none; transition: border-color .15s ease, box-shadow .15s ease; }
+    .uf .form-control::placeholder { color: #94a3b8; }
+    .uf .form-control:hover { border-color: #94a3b8; }
+    .uf .form-control:focus { border-color: #6366f1; box-shadow: 0 0 0 4px rgba(99, 102, 241, .14); outline: 0; }
+    .uf .form-control:disabled { background: #f8fafc; color: #94a3b8; }
+    .uf select.form-control[multiple] { padding: 6px; }
+    .uf select.form-control[multiple] option { padding: 7px 10px; border-radius: 8px; }
+    .uf select.form-control[multiple] option:checked { background: #eef2ff; color: #3730a3; }
+    .uf .uf-help { display: block; margin-top: 7px; font-size: 12px; line-height: 1.55; color: #64748b; }
+
+    /* Reference photo block */
+    .uf .uf-photo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 22px; padding: 18px; margin-bottom: 22px; border: 1px solid #e0e7ff; border-radius: 14px; background: linear-gradient(135deg, #fafbff 0%, #f5f3ff 100%); }
     .uf .uf-photo-main { flex: 1 1 320px; min-width: 0; }
-    .uf .form-control-file { display: block; width: 100%; padding: 10px 12px; font-size: 13px; color: #334155; background: #fff; border: 1px dashed #a5b4fc; border-radius: 10px; }
+    .uf .uf-photo-main > label { display: block; color: #312e81; }
+    .uf .form-control-file { display: block; width: 100%; margin-top: 8px; padding: 12px 14px; font-size: 13px; color: #334155; background: #fff; border: 1px dashed #a5b4fc; border-radius: 11px; cursor: pointer; }
+    .uf .form-control-file:hover { border-color: #6366f1; }
     .uf .uf-photo-status { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 13px; }
-    .uf .uf-photo-status a { font-weight: 600; color: #4338ca; }
-    .uf .uf-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .uf .uf-photo-status a { font-weight: 600; color: #4338ca; text-decoration: none; }
+    .uf .uf-photo-status a:hover { text-decoration: underline; }
+    .uf .uf-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; }
     .uf .uf-pill.is-ok { background: #ecfdf5; color: #047857; }
     .uf .uf-pill.is-warn { background: #fffbeb; color: #b45309; }
+
+    /* Responsibilities table */
+    .uf .uf-table { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+    .uf .uf-table table { margin: 0; }
+    .uf .uf-table th { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #64748b; background: #f8fafc; border-top: 0; border-bottom: 1px solid #e2e8f0; padding: 11px 14px; }
+    .uf .uf-table td { padding: 11px 14px; vertical-align: middle; border-top: 1px solid #f1f5f9; color: #334155; }
+    .uf .uf-table tbody tr:hover td { background: #fafbff; }
+    .uf .uf-table input[type="checkbox"] { width: 17px; height: 17px; accent-color: #4f46e5; cursor: pointer; }
+
+    @media (max-width: 575.98px) {
+        .uf .uf-card { padding: 18px 16px 6px; }
+        .uf .uf-card-head { margin-bottom: 16px; }
+        .uf .uf-photo { padding: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .uf .form-control { transition: none; }
+    }
 </style>
 
 <div class="uf">
@@ -48,11 +79,11 @@
 
         <div class="form-row">
             <div class="col-md-6 form-group">
-                <label for="user-name">Name</label>
+                <label for="user-name">Name <span class="uf-req" aria-hidden="true">*</span></label>
                 <input id="user-name" name="name" class="form-control" required maxlength="200" value="{{ old('name', optional($record)->name) }}">
             </div>
             <div class="col-md-6 form-group">
-                <label for="user-login">Username</label>
+                <label for="user-login">Username <span class="uf-req" aria-hidden="true">*</span></label>
                 <input id="user-login" name="username" class="form-control" required maxlength="100" value="{{ old('username', optional($record)->username) }}">
             </div>
             <div class="col-md-6 form-group">
@@ -60,13 +91,13 @@
                 <input id="user-email" type="email" name="email" class="form-control" maxlength="100" value="{{ old('email', optional($record)->email) }}">
             </div>
             <div class="col-md-6 form-group">
-                <label for="user-type">Account type</label>
+                <label for="user-type">Account type <span class="uf-req" aria-hidden="true">*</span></label>
                 <select id="user-type" name="user_type" class="form-control" required>
                     @foreach(Auth::user()->user_type === 'super_admin' ? ['student','teacher','admin','super_admin','accountant','librarian'] : ['student','teacher','admin','accountant','librarian'] as $type)
                         <option value="{{ $type }}" {{ old('user_type', optional($record)->user_type ?: 'student') === $type ? 'selected' : '' }}>{{ ucwords(str_replace('_', ' ', $type)) }}</option>
                     @endforeach
                 </select>
-                <small class="uf-help">HOD and coordinator responsibilities are additional department roles; these staff keep teacher accounts.</small>
+                <small class="uf-help">HOD and coordinator are department roles added to a teacher account. Staff keep their teacher access.</small>
             </div>
         </div>
     </div>
@@ -77,7 +108,7 @@
             <span class="uf-ico is-violet"><i class="fas fa-lock" aria-hidden="true"></i></span>
             <div>
                 <h6>Password</h6>
-                <p>Used to sign in.</p>
+                <p>Used to sign in. Use at least 8 characters.</p>
             </div>
         </div>
 
@@ -106,7 +137,7 @@
 
         <div class="uf-photo">
             <div class="uf-photo-main">
-                <label for="reference-photo">Official Reference Photo for Facial Attendance</label>
+                <label for="reference-photo"><i class="fas fa-camera" aria-hidden="true"></i> Official reference photo for facial attendance</label>
                 <input id="reference-photo" name="reference_photo" type="file" accept="image/jpeg,image/png" class="form-control-file">
                 <small class="uf-help">Upload a clear, front-facing JPEG or PNG, up to 5 MB and 4096 by 4096 pixels. Only administrators can change this photo. Leave empty to keep the current reference.</small>
             </div>
@@ -122,7 +153,7 @@
 
         <div class="form-row">
             <div class="col-md-6 form-group">
-                <label for="student-class">Semester</label>
+                <label for="student-class">Semester <span class="uf-req" aria-hidden="true">*</span></label>
                 <select id="student-class" name="my_class_id" class="form-control" data-required>
                     <option value="">Select semester</option>
                     @foreach($classes as $class)
@@ -131,7 +162,7 @@
                 </select>
             </div>
             <div class="col-md-6 form-group">
-                <label for="student-section">Section</label>
+                <label for="student-section">Section <span class="uf-req" aria-hidden="true">*</span></label>
                 <select id="student-section" name="section_id" class="form-control" data-required>
                     <option value="">Select section</option>
                     @foreach($classes as $class)
@@ -142,24 +173,24 @@
                 </select>
             </div>
             <div class="col-md-4 form-group">
-                <label for="student-adm">Admission number</label>
+                <label for="student-adm">Admission number <span class="uf-req" aria-hidden="true">*</span></label>
                 <input id="student-adm" name="adm_no" class="form-control" maxlength="30" data-required value="{{ old('adm_no', optional($student)->adm_no) }}">
             </div>
             <div class="col-md-4 form-group">
-                <label for="student-session">Session</label>
+                <label for="student-session">Session <span class="uf-req" aria-hidden="true">*</span></label>
                 <input id="student-session" name="session" class="form-control" placeholder="2023-2027" data-required value="{{ old('session', optional($student)->session ?: Qs::getCurrentSession()) }}">
             </div>
             <div class="col-md-4 form-group">
-                <label for="student-year">Year admitted</label>
+                <label for="student-year">Year admitted <span class="uf-req" aria-hidden="true">*</span></label>
                 <input id="student-year" name="year_admitted" type="number" min="2000" max="{{ date('Y') }}" class="form-control" data-required value="{{ old('year_admitted', optional($student)->year_admitted ?: 2023) }}">
             </div>
-            <div class="col-12"><h6 class="mt-3">Parent details</h6></div>
+            <div class="col-12"><div class="uf-sub"><i class="fas fa-people-roof" aria-hidden="true"></i> Parent details</div></div>
             <div class="col-md-6 form-group">
-                <label for="parent-name">Parent name</label>
+                <label for="parent-name">Parent name <span class="uf-req" aria-hidden="true">*</span></label>
                 <input id="parent-name" name="parent_name" class="form-control" maxlength="200" data-required value="{{ old('parent_name', optional(optional($student)->my_parent)->name) }}">
             </div>
             <div class="col-md-6 form-group">
-                <label for="parent-username">Parent username</label>
+                <label for="parent-username">Parent username <span class="uf-req" aria-hidden="true">*</span></label>
                 <input id="parent-username" name="parent_username" class="form-control" maxlength="100" data-required value="{{ old('parent_username', optional(optional($student)->my_parent)->username) }}">
             </div>
             <div class="col-md-6 form-group">
@@ -185,7 +216,7 @@
         </div>
 
         <div class="form-group">
-            <label for="teacher-departments">Departments</label>
+            <label for="teacher-departments">Departments <span class="uf-req" aria-hidden="true">*</span></label>
             <select id="teacher-departments" name="department_ids[]" multiple class="form-control" size="7" data-required>
                 @foreach($departments as $department)
                     <option value="{{ $department->id }}" {{ in_array($department->id, old('department_ids', $record ? $record->departmentRoles->pluck('department_id')->all() : [])) ? 'selected' : '' }}>{{ $department->name }}</option>
@@ -195,8 +226,8 @@
         </div>
         <div class="form-group">
             <label>Additional responsibilities by department</label>
-            <div class="table-responsive">
-                <table class="table table-sm table-bordered mb-0">
+            <div class="table-responsive uf-table">
+                <table class="table table-sm mb-0">
                     <thead><tr><th>Department</th><th>HOD</th><th>Coordinator</th></tr></thead>
                     <tbody>
                     @foreach($departments as $department)
@@ -210,7 +241,7 @@
                     </tbody>
                 </table>
             </div>
-            <small class="uf-help">Select a department above before assigning its leadership role. A teacher can hold both roles or serve in more than one department.</small>
+            <small class="uf-help">Select a department above before assigning a leadership role. A teacher can hold both roles, or serve in more than one department.</small>
         </div>
     </fieldset>
 

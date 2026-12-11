@@ -17,22 +17,22 @@
         </div>
 
         @if (Qs::userIsSuperAdmin())
-            <a href="{{ route('settings') }}" class="ph-session" title="Change session settings">
+            <!-- <a href="{{ route('settings') }}" class="ph-session" title="Change session settings">
                 <span class="ph-session-icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
                 <span class="ph-session-text">
                     <small>Current session</small>
                     <strong>{{ Qs::getSetting('current_session') }}</strong>
                 </span>
                 <i class="fas fa-chevron-right ph-session-arrow" aria-hidden="true"></i>
-            </a>
+            </a> -->
         @else
-            <span class="ph-session is-static">
+            <!-- <span class="ph-session is-static">
                 <span class="ph-session-icon" aria-hidden="true"><i class="fas fa-calendar-check"></i></span>
                 <span class="ph-session-text">
                     <small>Current session</small>
                     <strong>{{ Qs::getSetting('current_session') }}</strong>
                 </span>
-            </span>
+            </span> -->
         @endif
     </div>
 </div>

@@ -14,6 +14,7 @@ If migrations are already current, only `php artisan db:seed` is needed. The LMS
 - Seven departments: Computer Science, Software Engineering, Information Technology, Artificial Intelligence, English, Psychology, and Management Sciences.
 - Eight semester classes per department (56 classes), each with active sections A and B (112 sections).
 - Ten students per section (1,120 students), each with a unique admission number and a student record matching their section and semester.
+- A CS class named `Summer 2026`, section A, with five sample students (password `cj`).
 - One parent account linked to each of the 1,120 seeded students. Each parent can use the existing parent pages to view that student's attendance and academic progress.
 - Thirty teachers, including all six supplied faculty names, plus a super admin, admin, and accountant.
 - Neelofer as HOD for CS/AI; Rao Kashif as HOD for IT/SE; M Zainulabideen as coordinator for CS/AI; Mustajeeb ur Rehman as coordinator for IT/SE. Other departments retain sample leaders. Every section has a sample class incharge. Leaders also remain subject teachers.
