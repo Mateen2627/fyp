@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NeoEdu | Student Performance Evaluation & Management System</title>
     <meta name="description" content="NeoEdu is a role-based student performance evaluation and management system with AI face-recognition attendance, assessments, timetables and analytics.">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#0b1023">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -331,8 +331,193 @@
             .footer-bottom { justify-content: center; text-align: center; }
         }
     </style>
+    <noscript><style>.intro { display: none !important; } body.intro-lock { overflow: auto; }</style></noscript>
+    <style>
+        /* ================= Intro splash ================= */
+        @property --hole { syntax: '<length>'; inherits: false; initial-value: -120px; }
+
+        body.intro-lock { overflow: hidden; }
+
+        /* Site waits slightly zoomed in, then settles into place as the intro opens */
+        body > .nav, body > main, body > footer {
+            transition: transform 1.1s cubic-bezier(.22, 1, .36, 1), filter 1.1s cubic-bezier(.22, 1, .36, 1);
+            transform-origin: 0% 100vh;
+        }
+        body.intro-lock > .nav, body.intro-lock > main, body.intro-lock > footer {
+            transform: scale(1.06);
+            filter: blur(6px);
+        }
+
+        .intro {
+            --cx: 50%; --cy: 50%; --hole: -120px;   /* negative = fully closed, nothing shows through */
+            position: fixed; inset: 0; z-index: 3000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 18px; padding: 24px; text-align: center; color: #fff; overflow: hidden; cursor: pointer;
+            /* Deep navy base with soft indigo and pink light, so the gradient logo stands out */
+            background:
+                radial-gradient(60% 55% at 50% 45%, rgba(79, 70, 229, .32), transparent 70%),
+                radial-gradient(40% 40% at 72% 30%, rgba(219, 39, 119, .16), transparent 70%),
+                radial-gradient(45% 45% at 28% 72%, rgba(124, 58, 237, .18), transparent 70%),
+                linear-gradient(180deg, #0b1023 0%, #070a18 100%);
+            /* The opening: a soft-edged circle grows out of the logo and reveals the website */
+            -webkit-mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--hole), #000 calc(var(--hole) + 90px));
+                    mask-image: radial-gradient(circle at var(--cx) var(--cy), transparent var(--hole), #000 calc(var(--hole) + 90px));
+        }
+        .intro[hidden] { display: none !important; }
+
+        /* Faint grid that fades out towards the edges */
+        .intro::before {
+            content: ''; position: absolute; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px);
+            background-size: 56px 56px;
+            -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 75%);
+                    mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 20%, transparent 75%);
+        }
+
+        /* Slow drifting light behind the logo */
+        .intro-glow {
+            position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%;
+            background: radial-gradient(circle, rgba(99, 102, 241, .28), rgba(219, 39, 119, .10) 45%, transparent 70%);
+            filter: blur(30px); pointer-events: none;
+            animation: intro-float 12s ease-in-out infinite alternate;
+        }
+        @keyframes intro-float {
+            from { transform: translate(-6vmax, -3vmax) scale(.95); }
+            to   { transform: translate(6vmax, 3vmax) scale(1.05); }
+        }
+
+        .intro-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+
+        .intro-brand { display: flex; align-items: center; gap: 22px; }
+        .intro-logo-wrap { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
+        .intro-logo {
+            position: relative; width: 100%; height: 100%; border-radius: 26px; overflow: hidden;
+            display: grid; place-items: center; font-size: 42px; color: #fff;
+            background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
+            box-shadow: 0 20px 60px -10px rgba(124, 58, 237, .55), 0 0 0 1px rgba(255, 255, 255, .14);
+            animation: intro-in 1s cubic-bezier(.22, 1, .36, 1) backwards;
+            transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), box-shadow .5s ease;
+        }
+        /* Light sweep across the logo */
+        .intro-logo::after {
+            content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+            background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%) no-repeat;
+            background-size: 250% 100%; background-position: 150% 0;
+            animation: intro-sheen 3.2s 1.2s ease-in-out infinite;
+        }
+        @keyframes intro-sheen {
+            0% { background-position: 150% 0; }
+            40%, 100% { background-position: -150% 0; }
+        }
+
+        /* Rings that expand from the logo when you press Space */
+        .intro-ring {
+            position: absolute; inset: 0; border-radius: 26px; pointer-events: none;
+            border: 2px solid rgba(255, 255, 255, .7); opacity: 0;
+        }
+
+        .intro-title {
+            font-size: clamp(3rem, 8vw, 5.2rem); font-weight: 800; letter-spacing: -.04em; line-height: 1;
+            color: #fff; text-shadow: none;
+            animation: intro-in 1s .15s cubic-bezier(.22, 1, .36, 1) backwards;
+        }
+        .intro-sub {
+            font-size: clamp(.95rem, 2vw, 1.15rem); font-weight: 500; color: #a5b4fc; max-width: 560px; margin-top: 4px;
+            animation: intro-in 1s .3s cubic-bezier(.22, 1, .36, 1) backwards;
+        }
+        .intro-hint {
+            margin-top: 22px; display: inline-flex; align-items: center; gap: 12px;
+            padding: 8px 18px 8px 8px; border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: #fff;
+            font: 500 .92rem/1 'Inter', sans-serif; cursor: pointer;
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            animation: intro-in 1s .5s cubic-bezier(.22, 1, .36, 1) backwards;
+            transition: background .25s ease, border-color .25s ease;
+        }
+        .intro-hint:hover { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .5); }
+        .intro-hint:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+        .intro-key {
+            display: inline-grid; place-items: center; min-width: 64px; height: 30px; padding: 0 12px;
+            border-radius: 8px; background: #fff; color: #312e81;
+            font: 700 .75rem/1 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase;
+            box-shadow: 0 3px 0 rgba(255, 255, 255, .35);
+            animation: intro-key 2.4s 1.6s ease-in-out infinite;
+        }
+        @keyframes intro-key {
+            0%, 70%, 100% { transform: translateY(0); box-shadow: 0 3px 0 rgba(255, 255, 255, .35); }
+            80% { transform: translateY(2px); box-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+        }
+        @keyframes intro-in {
+            from { opacity: 0; transform: translateY(16px) scale(.96); filter: blur(6px); }
+            to   { opacity: 1; transform: none; filter: none; }
+        }
+
+        /* ---- Step 1: pressed ---- */
+        .intro.is-pressed .intro-logo { transform: scale(1.08); box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 0 90px 10px rgba(196, 181, 253, .55); }
+        .intro.is-pressed .intro-key { animation: none; transform: translateY(2px); box-shadow: 0 1px 0 rgba(255, 255, 255, .35); }
+        .intro.is-pressed .intro-ring { animation: intro-ring 1s cubic-bezier(.22, 1, .36, 1) forwards; }
+        .intro.is-pressed .intro-ring:nth-child(2) { animation-delay: .12s; }
+        .intro.is-pressed .intro-title,
+        .intro.is-pressed .intro-sub,
+        .intro.is-pressed .intro-hint {
+            animation: intro-out .45s cubic-bezier(.4, 0, .2, 1) forwards;
+        }
+        .intro.is-pressed .intro-sub { animation-delay: .04s; }
+        .intro.is-pressed .intro-hint { animation-delay: .08s; }
+        @keyframes intro-ring {
+            from { opacity: .9; transform: scale(1); }
+            to   { opacity: 0; transform: scale(2.6); }
+        }
+        @keyframes intro-out {
+            from { opacity: 1; transform: none; filter: none; }
+            to   { opacity: 0; transform: translateY(-10px); filter: blur(4px); }
+        }
+
+        /* ---- Step 2: opening ---- */
+        .intro.is-opening { transition: --hole 1.25s cubic-bezier(.65, 0, .35, 1); --hole: 170vmax; pointer-events: none; }
+        .intro.is-opening .intro-logo { transform: scale(.85); opacity: 0; transition: transform .5s ease, opacity .4s ease; }
+
+        /* Browsers without @property support get a simple fade instead */
+        .intro.is-fading { transition: opacity .7s ease; opacity: 0; pointer-events: none; }
+
+        @media (max-width: 480px) {
+            .intro-brand { gap: 14px; }
+            .intro-logo-wrap { width: 68px; height: 68px; }
+            .intro-logo { border-radius: 20px; font-size: 30px; }
+            .intro-ring { border-radius: 20px; }
+        }
+
+        h1[tabindex="-1"]:focus { outline: none; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .intro, .intro *, .intro *::after, body > .nav, body > main, body > footer { animation: none !important; transition: none !important; }
+            body.intro-lock > .nav, body.intro-lock > main, body.intro-lock > footer { transform: none; filter: none; }
+        }
+    </style>
 </head>
-<body>
+<body class="intro-lock">
+
+    <!-- ================= INTRO SPLASH ================= -->
+    <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+        <span class="intro-glow" aria-hidden="true"></span>
+        <div class="intro-content">
+            <div class="intro-brand">
+                <div class="intro-logo-wrap" id="intro-logo">
+                    <span class="intro-ring" aria-hidden="true"></span>
+                    <span class="intro-ring" aria-hidden="true"></span>
+                    <div class="intro-logo" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+                </div>
+                <h2 class="intro-title" id="intro-title">NeoEdu</h2>
+            </div>
+            <p class="intro-sub">Student Performance Evaluation &amp; Management System</p>
+            <button type="button" class="intro-hint" id="intro-enter">
+                <span class="intro-key" id="intro-key">Space</span>
+                <span id="intro-hint-text">Press to enter</span>
+            </button>
+        </div>
+    </div>
 
     <!-- ================= NAVBAR ================= -->
     <header class="nav" id="navbar">
@@ -364,7 +549,7 @@
             <div class="container hero-grid">
                 <div class="reveal">
                     <span class="eyebrow"><span class="pill">New</span> AI face-recognition attendance</span>
-                    <h1>Student performance, <span class="hl">evaluated and managed</span> in one place.</h1>
+                    <h1 tabindex="-1">Student performance, <span class="hl">evaluated and managed</span> in one place.</h1>
                     <p class="hero-lead">
                         NeoEdu brings attendance, courses, timetables, assessments and results together in secure,
                         role-based portals for administrators, teachers, students and parents.
@@ -728,6 +913,61 @@
             } else {
                 items.forEach(function (el) { el.classList.add('in'); });
             }
+        })();
+    </script>
+    <script>
+        // Intro splash: Space, Enter, click or tap -> logo pulses, then the website opens out of the logo.
+        (function () {
+            var intro = document.getElementById('intro');
+            if (!intro) return;
+
+            var hero = document.querySelector('.hero h1');
+            var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var canOpen = !!(window.CSS && CSS.registerProperty) && CSS.supports('(mask-image: none) or (-webkit-mask-image: none)');
+            var started = false;
+
+            if (window.matchMedia('(pointer: coarse)').matches) {
+                document.getElementById('intro-key').textContent = 'Tap';
+                document.getElementById('intro-hint-text').textContent = 'anywhere to enter';
+            }
+
+            function finish() {
+                intro.hidden = true;
+                if (hero) hero.focus({ preventScroll: true });
+            }
+
+            function start() {
+                if (started) return;
+                started = true;
+
+                if (reduceMotion) {
+                    document.body.classList.remove('intro-lock');
+                    finish();
+                    return;
+                }
+
+                // The website is revealed from the bottom-left corner, sweeping up to the top-right
+                intro.style.setProperty('--cx', '0px');
+                intro.style.setProperty('--cy', window.innerHeight + 'px');
+
+                intro.classList.add('is-pressed');
+
+                window.setTimeout(function () {
+                    document.body.classList.remove('intro-lock');          // website settles into place
+                    intro.classList.add(canOpen ? 'is-opening' : 'is-fading');
+                }, 520);
+
+                window.setTimeout(finish, 1850);
+            }
+
+            intro.addEventListener('click', start);
+            document.addEventListener('keydown', function (e) {
+                if (started) return;
+                if (e.key === ' ' || e.code === 'Space' || e.key === 'Enter') {
+                    e.preventDefault();   // stop Space from scrolling the page behind the intro
+                    start();
+                }
+            });
         })();
     </script>
 </body>
